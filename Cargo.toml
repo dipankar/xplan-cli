@@ -1,0 +1,89 @@
+[package]
+name = "xplan-cli"
+version = "0.1.0"
+edition = "2021"
+description = "Agent-focused CLI for IRESS Xplan financial planning software"
+authors = ["Dipankar"]
+license = "MIT"
+repository = "https://github.com/dipankar/xplan-cli"
+keywords = ["xplan", "iress", "financial-planning", "cli", "mcp"]
+categories = ["command-line-utilities", "finance"]
+
+[dependencies]
+# CLI
+clap = { version = "4", features = ["derive", "env", "string"] }
+clap_complete = "4"
+
+# Async runtime
+tokio = { version = "1", features = ["full"] }
+
+# HTTP client
+reqwest = { version = "0.12", features = ["json", "rustls-tls", "multipart", "stream"] }
+
+# Authentication
+oauth2 = "4"
+totp-rs = { version = "5", features = ["otpauth"] }
+
+# Serialization
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Configuration
+config = "0.14"
+directories = "5"
+toml_edit = "0.22"
+
+# Logging/Errors
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+thiserror = "2"
+anyhow = "1"
+
+# Output formatting
+comfy-table = "7"
+csv = "1"
+
+# PDF Generation
+genpdf = "0.2"
+
+# Templating (for reports)
+tera = "1"
+
+# Date/time
+chrono = { version = "0.4", features = ["serde"] }
+
+# Secure storage
+keyring = { version = "3", features = ["sync-secret-service", "crypto-rust"] }
+
+# Async utilities
+async-trait = "0.1"
+futures = "0.3"
+
+# URL handling
+url = "2"
+
+# UUID generation
+uuid = { version = "1", features = ["v4", "serde"] }
+
+# Base64 encoding
+base64 = "0.22"
+
+# MIME type detection
+mime_guess = "2"
+
+[dev-dependencies]
+wiremock = "0.6"
+tokio-test = "0.4"
+tempfile = "3"
+assert_cmd = "2"
+predicates = "3"
+
+[profile.release]
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[[bin]]
+name = "xplan"
+path = "src/main.rs"
