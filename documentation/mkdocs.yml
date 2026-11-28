@@ -1,0 +1,110 @@
+site_name: xplan-cli Documentation
+site_url: https://dipankar.github.io/xplan-cli/
+site_description: Agent-focused CLI for IRESS Xplan financial planning software
+site_author: Dipankar
+
+repo_name: dipankar/xplan-cli
+repo_url: https://github.com/dipankar/xplan-cli
+
+theme:
+  name: material
+  palette:
+    - scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.expand
+    - navigation.path
+    - navigation.indexes
+    - navigation.top
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.tabs.link
+    - content.code.annotation
+    - content.code.copy
+  icon:
+    repo: fontawesome/brands/github
+
+plugins:
+  - search
+  - minify:
+      minify_html: true
+
+markdown_extensions:
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - admonition
+  - pymdownx.details
+  - pymdownx.mark
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/dipankar/xplan-cli
+
+nav:
+  - Home: index.md
+  - Getting Started:
+    - getting-started/index.md
+    - Installation: getting-started/installation.md
+    - Quick Start: getting-started/quick-start.md
+    - First Steps: getting-started/first-steps.md
+  - Commands:
+    - commands/index.md
+    - auth: commands/auth.md
+    - client: commands/client.md
+    - portfolio: commands/portfolio.md
+    - insurance: commands/insurance.md
+    - super: commands/super.md
+    - risk: commands/risk.md
+    - document: commands/document.md
+    - report: commands/report.md
+    - mcp: commands/mcp.md
+    - config: commands/config.md
+  - Configuration:
+    - configuration/index.md
+    - Settings: configuration/settings.md
+    - Credentials: configuration/credentials.md
+    - Environment Variables: configuration/environment.md
+  - MCP Integration:
+    - mcp-integration/index.md
+    - Tools: mcp-integration/tools.md
+    - Resources: mcp-integration/resources.md
+    - Claude Desktop: mcp-integration/claude-desktop.md
+  - API Reference:
+    - api-reference/index.md
+    - Authentication: api-reference/authentication.md
+    - Output Formats: api-reference/output-formats.md
+    - Error Handling: api-reference/error-handling.md
+  - Examples:
+    - examples/index.md
+    - Client Workflows: examples/client-workflows.md
+    - Portfolio Analysis: examples/portfolio-analysis.md
+    - Report Generation: examples/report-generation.md
+    - MCP Examples: examples/mcp-examples.md
+  - Contributing: contributing.md
