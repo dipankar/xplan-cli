@@ -2,7 +2,7 @@
 
 use crate::api::client::XplanClient;
 use crate::api::models::*;
-use crate::api::{ApiError, ApiResponse, Pagination};
+use crate::api::{ApiError, Pagination};
 
 /// Clients endpoint
 pub struct ClientsEndpoint<'a> {

@@ -44,7 +44,7 @@ pub enum AuthCommand {
     Status,
 }
 
-pub async fn execute(args: AuthArgs, client: &XplanClient, settings: &Settings) -> Result<()> {
+pub async fn execute(args: AuthArgs, client: &XplanClient, _settings: &Settings) -> Result<()> {
     match args.command {
         AuthCommand::Login { api_key, api_secret, username, totp_secret, oauth } => {
             login(api_key, api_secret, username, totp_secret, oauth).await

@@ -1,6 +1,5 @@
 //! Documents API endpoint
 
-use std::path::Path;
 
 use crate::api::client::XplanClient;
 use crate::api::models::*;

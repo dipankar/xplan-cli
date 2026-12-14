@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 use anyhow::Result;
-use chrono::{Local, NaiveDate};
+use chrono::Local;
 
 use crate::api::XplanClient;
 use super::pdf::PdfGenerator;

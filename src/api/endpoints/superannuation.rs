@@ -2,7 +2,7 @@
 
 use crate::api::client::XplanClient;
 use crate::api::models::*;
-use crate::api::{ApiError, Pagination};
+use crate::api::ApiError;
 
 /// Superannuation endpoint
 pub struct SuperannuationEndpoint<'a> {

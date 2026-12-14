@@ -163,7 +163,7 @@ fn generate_clients() -> Vec<Client> {
     ]
 }
 
-fn generate_portfolios(clients: &[Client]) -> Vec<Portfolio> {
+fn generate_portfolios(_clients: &[Client]) -> Vec<Portfolio> {
     vec![
         Portfolio {
             id: "P001".to_string(),
@@ -281,7 +281,7 @@ fn generate_portfolios(clients: &[Client]) -> Vec<Portfolio> {
     ]
 }
 
-fn generate_transactions(portfolios: &[Portfolio]) -> Vec<Transaction> {
+fn generate_transactions(_portfolios: &[Portfolio]) -> Vec<Transaction> {
     vec![
         Transaction {
             id: "T001".to_string(),
@@ -312,7 +312,7 @@ fn generate_transactions(portfolios: &[Portfolio]) -> Vec<Transaction> {
     ]
 }
 
-fn generate_insurance(clients: &[Client]) -> Vec<InsurancePolicy> {
+fn generate_insurance(_clients: &[Client]) -> Vec<InsurancePolicy> {
     vec![
         InsurancePolicy {
             id: "INS001".to_string(),
@@ -385,7 +385,7 @@ fn generate_insurance(clients: &[Client]) -> Vec<InsurancePolicy> {
     ]
 }
 
-fn generate_super_funds(clients: &[Client]) -> Vec<SuperannuationFund> {
+fn generate_super_funds(_clients: &[Client]) -> Vec<SuperannuationFund> {
     vec![
         SuperannuationFund {
             id: "SF001".to_string(),
@@ -451,7 +451,7 @@ fn generate_super_funds(clients: &[Client]) -> Vec<SuperannuationFund> {
     ]
 }
 
-fn generate_contributions(funds: &[SuperannuationFund]) -> Vec<Contribution> {
+fn generate_contributions(_funds: &[SuperannuationFund]) -> Vec<Contribution> {
     vec![
         Contribution {
             id: "CON001".to_string(),
@@ -486,7 +486,7 @@ fn generate_contributions(funds: &[SuperannuationFund]) -> Vec<Contribution> {
     ]
 }
 
-fn generate_risk_profiles(clients: &[Client]) -> Vec<RiskProfile> {
+fn generate_risk_profiles(_clients: &[Client]) -> Vec<RiskProfile> {
     vec![
         RiskProfile {
             client_id: "C001".to_string(),
@@ -542,7 +542,7 @@ fn generate_risk_profiles(clients: &[Client]) -> Vec<RiskProfile> {
     ]
 }
 
-fn generate_documents(clients: &[Client]) -> Vec<Document> {
+fn generate_documents(_clients: &[Client]) -> Vec<Document> {
     vec![
         Document {
             id: "DOC001".to_string(),

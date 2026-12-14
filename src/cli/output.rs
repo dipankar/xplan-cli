@@ -140,7 +140,7 @@ pub trait TableDisplay {
     }
 
     /// Convert a list to a table
-    fn to_table_list(items: &[Self]) -> Table
+    fn to_table_list(_items: &[Self]) -> Table
     where
         Self: Sized,
     {
