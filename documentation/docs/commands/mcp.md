@@ -39,7 +39,7 @@ xplan mcp serve --transport stdio
 ```
 
 !!! note "HTTP transport not implemented"
-    `--transport http` currently prints a notice and waits for Ctrl-C without serving requests. Use stdio.
+    `--transport http` is not implemented; it exits with an error (code 1). Use stdio.
 
 ### tools
 
@@ -211,8 +211,8 @@ Once configured, you can ask Claude questions like:
 !!! warning "Authentication Required"
     Ensure you have authenticated (`xplan auth login`) before starting the MCP server. The server uses your stored credentials.
 
-!!! note "Startup message on stdout"
-    `xplan mcp serve` currently prints `Starting MCP server on stdio...` to stdout before the first JSON-RPC message. Some MCP clients may log this as a parse error.
+!!! note "Clean stdout"
+    In stdio mode, stdout carries only JSON-RPC responses. Logs go to stderr, notifications (messages without an `id`) get no reply, and a failed tool call is returned as a result with `isError: true`.
 
 ## Troubleshooting
 
@@ -232,7 +232,7 @@ xplan mcp tools
 
 ### Debugging
 
-Enable debug logging (log lines are written to stdout and will interleave with protocol messages, so use this only when testing by hand):
+Enable debug logging (written to stderr, so the protocol stream is unaffected):
 ```bash
 RUST_LOG=debug xplan mcp serve
 ```

@@ -94,8 +94,7 @@ xplan config set api.use_uat true
 xplan config set api.timeout_seconds 60
 ```
 
-!!! note "Not yet applied"
-    `output.default_format`, `output.color`, `output.pretty` and `mock.enabled` are stored but not yet read by the commands. Use the `--format` and `--mock` flags instead.
+`output.default_format` applies when `--format` is not given, `output.pretty = false` makes `json` compact, and `mock.enabled = true` turns on mock mode. Invalid keys or values exit with code `2`. The config file is written with mode `0600` on Unix.
 
 
 ### path
@@ -166,13 +165,14 @@ xplan config init --force
 
 ## Environment Variables
 
-Environment-variable overrides (`XPLAN_*`) are not working yet; see [Environment Variables](../configuration/environment.md).
+`XPLAN_*` environment variables override the file; see [Environment Variables](../configuration/environment.md).
 
 ## Configuration Priority
 
 1. **Command-line arguments** (e.g., `--format json`, `--mock`)
-2. **Configuration file** (`config.toml`)
-3. **Default values**
+2. **Environment variables** (e.g., `XPLAN_OUTPUT_DEFAULT_FORMAT=json`)
+3. **Configuration file** (`config.toml`)
+4. **Default values**
 
 ## Complete Configuration Example
 

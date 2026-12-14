@@ -94,7 +94,7 @@ Best for: Claude Desktop, local AI applications
 
 ### HTTP (not implemented)
 
-`--transport http` is accepted but currently only prints a notice and waits for Ctrl-C.
+`--transport http` is not implemented and exits with an error.
 
 ## Documentation
 

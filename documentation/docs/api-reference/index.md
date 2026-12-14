@@ -38,11 +38,14 @@ Error codes, messages, and troubleshooting:
 | Code | Meaning |
 |------|---------|
 | `0` | Success |
-| `1` | General error |
-| `2` | Authentication error |
-| `3` | Not found |
-| `4` | Validation error |
-| `5` | Network error |
+| `1` | General or API error (server error, rejected request, invalid response) |
+| `2` | Usage error (invalid arguments or values) |
+| `3` | Authentication or configuration error (missing/invalid credentials, access denied, keyring or config file problems) |
+| `4` | Not found |
+| `5` | Rate limited (after retries) |
+| `6` | Network error or timeout (after retries) |
+
+See [Error Handling](error-handling.md).
 
 ### Output Format Summary
 

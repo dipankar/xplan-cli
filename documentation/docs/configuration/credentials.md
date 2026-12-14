@@ -38,7 +38,6 @@ Credentials are **never** stored in:
 
 - Configuration files
 - Log files
-- Environment variables
 
 Note that values passed on the command line (`--api-secret`, `--totp-secret`) may be recorded in your shell history.
 
@@ -121,7 +120,13 @@ dbus-run-session -- bash
 gnome-keyring-daemon --unlock
 ```
 
-There is no environment-variable fallback for credentials; a working Secret Service is required on Linux.
+Or skip the keyring and use environment variables (both must be set):
+
+```bash
+export XPLAN_API_KEY="your-app-id"
+export XPLAN_API_SECRET="your-secret"
+xplan client list
+```
 
 ## Troubleshooting
 
@@ -190,7 +195,14 @@ Open Credential Manager, look under "Generic Credentials"
 
 ### CI/CD
 
-Credentials can only be read from the OS keyring, so headless CI runners need a Secret Service (see "Headless/Server" above). For tests that do not need the real API, use mock mode (`xplan --mock ...`).
+Use environment variables rather than stored credentials:
+
+```yaml
+# GitHub Actions example
+env:
+  XPLAN_API_KEY: ${{ secrets.XPLAN_API_KEY }}
+  XPLAN_API_SECRET: ${{ secrets.XPLAN_API_SECRET }}
+```
 
 ### Shared Systems
 

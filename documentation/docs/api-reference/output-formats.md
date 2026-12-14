@@ -17,7 +17,7 @@ xplan client list --format csv
 ```
 
 !!! note
-    `output.default_format` in the config file is not yet applied; pass `--format` on each command.
+    Without `--format`, the default comes from `output.default_format` (or `XPLAN_OUTPUT_DEFAULT_FORMAT`), else `table`.
 
 ## Format Reference
 
@@ -46,7 +46,7 @@ xplan client list --format table
 - UTF-8 box-drawing characters
 - Column alignment
 - Header row
-- Colors (the `output.color` setting is not yet applied)
+- No ANSI colour in command output (`output.color` only affects log lines on stderr)
 
 **Best for:** Interactive terminal use, human readability
 
@@ -245,7 +245,9 @@ xplan client list --format json | jq 'length'
 
 ## Configuration
 
-`output.color` and `output.pretty` can be stored with `xplan config set`, but they are not yet applied by the commands. Use `--format json-compact` for minified JSON.
+`output.pretty = false` (or `XPLAN_OUTPUT_PRETTY=false`) makes `json` output compact, like `json-compact`. `output.color = false` disables ANSI colour in log output on stderr.
+
+Command output is the only thing written to stdout; logs, progress and errors go to stderr. In `json`/`json-compact` mode, errors are a single JSON object on stderr (see [Error Handling](error-handling.md)).
 
 ## Piping and Redirection
 

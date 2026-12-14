@@ -32,7 +32,12 @@ The primary configuration method. Settings are stored in a TOML file.
 
 ### 2. Environment Variables
 
-Environment-variable overrides (`XPLAN_*`) are not working yet; see [Environment Variables](environment.md).
+Override settings with `XPLAN_*` environment variables (see [Environment Variables](environment.md)):
+
+```bash
+XPLAN_MOCK=true xplan client list
+XPLAN_OUTPUT_DEFAULT_FORMAT=json xplan client list
+```
 
 ### 3. Command-Line Arguments
 
@@ -48,8 +53,9 @@ xplan --mock client list
 Settings are applied in this order (highest priority first):
 
 1. Command-line arguments
-2. Configuration file
-3. Default values
+2. Environment variables
+3. Configuration file
+4. Default values
 
 ## Sections
 

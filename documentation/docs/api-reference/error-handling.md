@@ -7,28 +7,48 @@ Reference for xplan-cli error codes, messages, and troubleshooting.
 | Code | Meaning |
 |------|---------|
 | `0` | Success |
-| `1` | The command failed (any runtime error: authentication, not found, network, validation) |
-| `2` | Invalid command-line usage (reported by the argument parser) |
-
-Distinct exit codes per error category are not implemented yet.
+| `1` | General or API error (server error, rejected request, invalid response) |
+| `2` | Usage error (invalid arguments or values) |
+| `3` | Authentication or configuration error (missing/invalid credentials, access denied, keyring or config file problems) |
+| `4` | Not found |
+| `5` | Rate limited (after retries) |
+| `6` | Network error or timeout (after retries) |
 
 ### Using Exit Codes in Scripts
 
 ```bash
-if ! xplan client get CLI001 > /dev/null; then
-  echo "Lookup failed"
-fi
+xplan client get CLI001 --format json > client.json
+case $? in
+  0) echo "ok" ;;
+  3) echo "Not authenticated - run: xplan auth login" ;;
+  4) echo "Client not found" ;;
+  5|6) echo "Transient failure, try again later" ;;
+  *) echo "Error" ;;
+esac
 ```
 
-## Error Message Format
+## Error Output
 
-When a command fails, xplan-cli logs a line such as:
+Errors are written to stderr; stdout stays empty on failure.
+
+Text formats (`table`, `csv`, `minimal`):
 
 ```
-ERROR xplan: Command failed: <error message>
+Error: Resource not found: Client CLI999 not found
+Hint: Use 'xplan client search' to find IDs
 ```
 
-The log line is written by the logging layer (to stdout in the current build), and the process exits with code `1`. Errors are not emitted as JSON, even with `--format json`.
+JSON formats (`json`, `json-compact`) print a single JSON object on one line:
+
+```json
+{"error":{"code":"not_found","message":"Resource not found: Client CLI999 not found","hint":"Use 'xplan client search' to find IDs"}}
+```
+
+Error codes: `auth_required`, `auth_failed`, `token_expired`, `access_denied`, `not_found`, `validation_error`, `rate_limited`, `server_error`, `network_error`, `invalid_response`, `usage_error`, `config_error`, `unsupported_in_mock_mode`, `error`. The `hint` field is omitted when there is none.
+
+## Retries
+
+Idempotent requests (GET, PUT, DELETE) are retried up to 3 times on HTTP 429, 502, 503 and 504 and on connection errors or timeouts, with exponential backoff (0.5 s base, with jitter) and honouring `Retry-After` (capped at 30 s). POST and PATCH requests are never retried.
 
 ## Common Errors
 
@@ -203,7 +223,7 @@ xplan config set api.timeout_seconds 60
 
 ## Verbose Mode
 
-The `--verbose` flag is accepted but does not change output yet. Use `RUST_LOG` (below) instead.
+`--verbose` enables debug logging on stderr (equivalent to `RUST_LOG=debug`), including retry attempts.
 
 ## Logging
 
@@ -246,13 +266,14 @@ if [ $exit_code -ne 0 ]; then
 fi
 ```
 
-### Retry on Failure
+### Retry on Transient Failure
 
 ```bash
 for attempt in 1 2 3; do
   xplan client list && break
-  echo "Attempt $attempt failed, retrying..."
-  sleep 2
+  code=$?
+  [ $code -eq 5 ] || [ $code -eq 6 ] || exit $code
+  sleep 10
 done
 ```
 

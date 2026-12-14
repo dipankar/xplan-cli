@@ -1,50 +1,72 @@
 # Environment Variables
 
-!!! warning "Known issue: environment overrides do not work yet"
-    The settings loader reads variables with the `XPLAN_` prefix, but it splits names on every underscore, so names such as `XPLAN_API_USE_UAT` or `XPLAN_OUTPUT_DEFAULT_FORMAT` do not map to `api.use_uat` / `output.default_format` and are ignored. `XPLAN_MOCK=true` currently makes configuration loading fail with `invalid type: boolean, expected struct MockSettings`. Until this is fixed, use the config file (`xplan config set ...`) and command-line flags (`--mock`, `--format`).
+Environment variables override the config file, and command-line flags override both.
 
-## Variables that work today
+## Configuration overrides
+
+| Variable | Config key | Type |
+|----------|------------|------|
+| `XPLAN_API_BASE_URL` | `api.base_url` | string |
+| `XPLAN_API_UAT_URL` | `api.uat_url` | string |
+| `XPLAN_API_TIMEOUT_SECONDS` | `api.timeout_seconds` | integer |
+| `XPLAN_API_USE_UAT` | `api.use_uat` | boolean |
+| `XPLAN_OUTPUT_DEFAULT_FORMAT` | `output.default_format` | `table`, `json`, `json-compact`, `csv`, `minimal` |
+| `XPLAN_OUTPUT_COLOR` | `output.color` | boolean (ANSI colour in log output on stderr) |
+| `XPLAN_OUTPUT_PRETTY` | `output.pretty` | boolean (`false` makes `json` compact) |
+| `XPLAN_MOCK` | `mock.enabled` | boolean |
+| `XPLAN_MOCK_ENABLED` | `mock.enabled` | boolean (takes precedence over `XPLAN_MOCK`) |
+
+Booleans accept `true`/`false`, `1`/`0`, `yes`/`no` and `on`/`off`. An invalid value (for example a non-numeric timeout) is a configuration error and exits with code `3`.
+
+## Credentials
 
 | Variable | Description |
 |----------|-------------|
-| `RUST_LOG` | Log level filter for diagnostic output (e.g. `RUST_LOG=debug`). Default: `info`. |
+| `XPLAN_API_KEY` | API key (App ID) |
+| `XPLAN_API_SECRET` | API secret |
 
-## Intended mapping (not functional yet)
+When both are set and non-empty, they are used instead of the OS keyring, which is useful for CI and headless servers. Environment variables are visible to other processes run by the same user, so prefer the keyring on shared machines.
 
-Once the loader is fixed, config keys are meant to map to environment variables like this:
+## Logging
 
-| Config key | Environment variable |
-|------------|----------------------|
-| `api.base_url` | `XPLAN_API_BASE_URL` |
-| `api.uat_url` | `XPLAN_API_UAT_URL` |
-| `api.timeout_seconds` | `XPLAN_API_TIMEOUT_SECONDS` |
-| `api.use_uat` | `XPLAN_API_USE_UAT` |
+| Variable | Description |
+|----------|-------------|
+| `RUST_LOG` | Log filter, e.g. `RUST_LOG=debug`. Default `warn` (`debug` with `--verbose`). Logs always go to stderr. |
 
-There are no environment variables for credentials. Credentials are read only from the OS keyring (see [Credentials](credentials.md)).
-
-## Alternatives
+## Examples
 
 ```bash
-# Switch to the UAT environment
-xplan config set api.use_uat true
+# Use UAT for one command
+XPLAN_API_USE_UAT=true xplan client list
 
-# Choose an output format per command
-xplan client list --format json
+# JSON by default for a script
+export XPLAN_OUTPUT_DEFAULT_FORMAT=json
+xplan client list
 
-# Use mock data
-xplan --mock client list
+# Mock mode
+XPLAN_MOCK=true xplan client list
 ```
 
-Shell aliases work well for switching modes:
+### GitHub Actions
 
-```bash
-alias xplan-mock='xplan --mock'
-alias xplan-json='xplan --format json'
+```yaml
+env:
+  XPLAN_API_KEY: ${{ secrets.XPLAN_API_KEY }}
+  XPLAN_API_SECRET: ${{ secrets.XPLAN_API_SECRET }}
+  XPLAN_API_USE_UAT: "true"
+  XPLAN_OUTPUT_DEFAULT_FORMAT: json-compact
+steps:
+  - run: cargo install --git https://github.com/dipankar/xplan-cli
+  - run: xplan client list --limit 5
 ```
 
 ## Priority
 
-Command-line flags take precedence over the config file, which takes precedence over built-in defaults.
+```
+Command-line flags (--format, --mock)   highest
+Environment variables (XPLAN_*)
+Config file (config.toml)
+Built-in defaults                         lowest
+```
 
-!!! note
-    `output.default_format`, `output.color`, `output.pretty` and `mock.enabled` can be stored in the config file but are not yet read by the commands. Use `--format` and `--mock` instead.
+`xplan config set` writes only the values from the config file plus your change; it never persists temporary `XPLAN_*` overrides.

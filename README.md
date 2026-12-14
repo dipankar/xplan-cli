@@ -75,7 +75,7 @@ xplan client get "$CLIENT_ID" --format json
 | `xplan mcp` | `serve`, `tools`, `resources` |
 | `xplan config` | `show`, `get`, `set`, `path`, `init` |
 
-Global options: `-f/--format <FORMAT>`, `--mock`, `-v/--verbose` (accepted, no effect yet).
+Global options: `-f/--format <FORMAT>`, `--mock`, `-v/--verbose` (debug logs on stderr).
 
 ## Configuration
 
@@ -97,7 +97,7 @@ pretty = true
 enabled = false
 ```
 
-Use `xplan config set <key> <value>` (for example `xplan config set api.use_uat true`) to change values. The `[output]` and `[mock]` values are stored but not yet read by commands; use `--format` and `--mock`. `XPLAN_*` environment overrides are not working yet (see [documentation/docs/configuration/environment.md](documentation/docs/configuration/environment.md)). Credentials are kept in the OS keyring, never in the config file.
+Use `xplan config set <key> <value>` (for example `xplan config set api.use_uat true`) to change values; the file is written with mode 0600. Every key can be overridden by an environment variable (`XPLAN_API_USE_UAT`, `XPLAN_OUTPUT_DEFAULT_FORMAT`, `XPLAN_MOCK`, ...); see [documentation/docs/configuration/environment.md](documentation/docs/configuration/environment.md). Credentials come from the OS keyring, or from `XPLAN_API_KEY` + `XPLAN_API_SECRET` when both are set.
 
 ## MCP server
 
@@ -127,6 +127,13 @@ Add `"--mock"` before `"mcp"` in `args` to try it with sample data.
 **Resources:** `xplan://clients`, `xplan://client/{id}`, and `/portfolio`, `/insurance`, `/super`, `/risk`, `/documents` under each client
 
 **Prompts:** `client_review`, `portfolio_analysis`, `insurance_needs`
+
+## Scripting and agents
+
+- Command output is the only thing on stdout; logs and errors go to stderr.
+- With `--format json` (or `json-compact`), errors are one JSON object on stderr: `{"error":{"code":"not_found","message":"...","hint":"..."}}`.
+- Exit codes: `0` ok, `1` general/API error, `2` usage error, `3` auth/config error, `4` not found, `5` rate limited, `6` network/timeout.
+- Idempotent requests are retried on 429/502/503/504 and connection errors with exponential backoff, honouring `Retry-After`.
 
 ## Development
 

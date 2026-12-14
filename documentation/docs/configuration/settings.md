@@ -88,8 +88,7 @@ use_uat = true
 
 Output formatting settings.
 
-!!! note "Not yet applied"
-    `output.default_format`, `output.color`, `output.pretty` and `mock.enabled` are stored but not yet read by the commands. Use the `--format` and `--mock` flags instead.
+`default_format` applies when `--format` is not given. `pretty = false` makes `json` output compact. `color` controls ANSI colour in log output on stderr (command output itself is uncoloured).
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
@@ -173,7 +172,7 @@ xplan config init --force
 
 ### CI/CD Pipelines
 
-Environment-variable overrides (`XPLAN_*`) are not working yet; see [Environment Variables](environment.md). Write a `config.toml` in the pipeline (or use `xplan config set`) and pass `--format json-compact` on each command.
+Use environment variables instead of a config file, e.g. `XPLAN_API_KEY`, `XPLAN_API_SECRET` and `XPLAN_OUTPUT_DEFAULT_FORMAT=json-compact`; see [Environment Variables](environment.md).
 
 ### Multiple Environments
 

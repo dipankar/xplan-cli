@@ -8,9 +8,9 @@ These options are available for all commands:
 
 | Option | Description |
 |--------|-------------|
-| `-v, --verbose` | Accepted; no effect yet (use `RUST_LOG=debug`) |
-| `-f, --format <FORMAT>` | Output format: table, json, json-compact, csv, minimal |
-| `--mock` | Use mock data instead of real API |
+| `-v, --verbose` | Debug logging on stderr |
+| `-f, --format <FORMAT>` | Output format: table, json, json-compact, csv, minimal (default: `output.default_format`, else table) |
+| `--mock` | Use mock data instead of real API (also `XPLAN_MOCK=true` or `mock.enabled`) |
 | `-h, --help` | Print help information |
 | `-V, --version` | Print version |
 

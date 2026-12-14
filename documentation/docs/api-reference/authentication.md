@@ -92,7 +92,9 @@ Credentials are stored as a single JSON entry (service `xplan-cli`, account `cre
 
 `xplan auth logout` deletes the entry.
 
-There are no environment variables for credentials; the keyring is the only source.
+If both `XPLAN_API_KEY` and `XPLAN_API_SECRET` are set, they are used instead of the keyring (useful for CI). Otherwise credentials come from the keyring.
+
+`Credentials` debug output redacts secrets and tokens.
 
 ## Troubleshooting
 

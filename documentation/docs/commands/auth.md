@@ -129,8 +129,15 @@ Stored data includes:
 2. **Logout** when done on shared systems: `xplan auth logout`
 3. **Never commit** credentials to version control
 
-!!! note "No credential environment variables"
-    Credentials are read only from the OS keyring. There are no `XPLAN_API_KEY` / `XPLAN_API_SECRET` environment variables.
+## Environment Variables
+
+For CI and headless servers, set both `XPLAN_API_KEY` and `XPLAN_API_SECRET`; they take precedence over the keyring:
+
+```bash
+export XPLAN_API_KEY="your-app-id"
+export XPLAN_API_SECRET="your-secret"
+xplan client list
+```
 
 ## Troubleshooting
 
