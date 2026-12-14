@@ -112,7 +112,7 @@ pub async fn execute(args: DocumentArgs, client: &XplanClient, format: OutputFor
 
         DocumentCommand::Upload { client_id, file, r#type, name, description, category } => {
             if !file.exists() {
-                anyhow::bail!("File not found: {}", file.display());
+                return Err(crate::cli::error::usage(format!("File not found: {}", file.display())));
             }
 
             let doc_type = DocumentType::from_str_loose(&r#type)

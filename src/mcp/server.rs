@@ -11,7 +11,6 @@ use super::resources::XplanResources;
 
 /// MCP Server for Xplan
 pub struct McpServer {
-    client: Arc<RwLock<XplanClient>>,
     tools: XplanTools,
     resources: XplanResources,
 }
@@ -21,9 +20,13 @@ impl McpServer {
         let client = Arc::new(RwLock::new(client));
         Self {
             tools: XplanTools::new(client.clone()),
-            resources: XplanResources::new(client.clone()),
-            client,
+            resources: XplanResources::new(client),
         }
+    }
+
+    /// Tool definitions as advertised by `tools/list`
+    pub fn tool_definitions(&self) -> Vec<serde_json::Value> {
+        self.tools.list_tools()
     }
 
     /// Serve MCP over stdio
@@ -37,25 +40,6 @@ impl McpServer {
         let mut stdout = tokio::io::stdout();
         let mut reader = BufReader::new(stdin);
         let mut line = String::new();
-
-        // Send server info
-        let server_info = serde_json::json!({
-            "jsonrpc": "2.0",
-            "method": "server/info",
-            "params": {
-                "name": "xplan-cli",
-                "version": env!("CARGO_PKG_VERSION"),
-                "capabilities": {
-                    "tools": true,
-                    "resources": true,
-                    "prompts": true
-                }
-            }
-        });
-
-        stdout.write_all(serde_json::to_string(&server_info)?.as_bytes()).await?;
-        stdout.write_all(b"\n").await?;
-        stdout.flush().await?;
 
         loop {
             line.clear();
@@ -72,14 +56,17 @@ impl McpServer {
 
             match serde_json::from_str::<serde_json::Value>(line) {
                 Ok(request) => {
-                    let response = self.handle_request(request).await;
-                    stdout.write_all(serde_json::to_string(&response)?.as_bytes()).await?;
-                    stdout.write_all(b"\n").await?;
-                    stdout.flush().await?;
+                    // JSON-RPC notifications (no "id") never get a response.
+                    if let Some(response) = self.handle_message(request).await {
+                        stdout.write_all(serde_json::to_string(&response)?.as_bytes()).await?;
+                        stdout.write_all(b"\n").await?;
+                        stdout.flush().await?;
+                    }
                 }
                 Err(e) => {
                     let error_response = serde_json::json!({
                         "jsonrpc": "2.0",
+                        "id": null,
                         "error": {
                             "code": -32700,
                             "message": format!("Parse error: {}", e)
@@ -99,15 +86,19 @@ impl McpServer {
     pub async fn serve_http(&self, host: &str, port: u16) -> Result<()> {
         // HTTP/SSE server would be implemented here
         // For now, just print a message
-        println!("HTTP MCP server starting on {}:{}", host, port);
-        println!("This feature requires additional implementation.");
-        println!("For now, use the stdio transport with: xplan mcp serve --transport stdio");
+        let _ = (host, port);
+        anyhow::bail!(
+            "The HTTP transport is not implemented yet; use: xplan mcp serve --transport stdio"
+        )
+    }
 
-        // Keep the server running
-        tokio::signal::ctrl_c().await?;
-        println!("\nShutting down...");
-
-        Ok(())
+    /// Handle one incoming JSON-RPC message. Returns `None` for notifications.
+    pub async fn handle_message(&self, request: serde_json::Value) -> Option<serde_json::Value> {
+        if request.get("id").is_none() {
+            // Notifications such as `notifications/initialized` need no reply.
+            return None;
+        }
+        Some(self.handle_request(request).await)
     }
 
     /// Handle a single MCP request
@@ -117,13 +108,20 @@ impl McpServer {
         let params = request.get("params").cloned().unwrap_or(serde_json::json!({}));
 
         let result = match method {
+            "ping" => Ok(serde_json::json!({})),
             "initialize" => self.handle_initialize(params).await,
             "tools/list" => self.handle_tools_list().await,
             "tools/call" => self.handle_tools_call(params).await,
             "resources/list" => self.handle_resources_list().await,
             "resources/read" => self.handle_resources_read(params).await,
             "prompts/list" => self.handle_prompts_list().await,
-            _ => Err(anyhow::anyhow!("Unknown method: {}", method)),
+            _ => {
+                return serde_json::json!({
+                    "jsonrpc": "2.0",
+                    "id": id,
+                    "error": { "code": -32601, "message": format!("Method not found: {}", method) }
+                });
+            }
         };
 
         match result {
@@ -183,7 +181,14 @@ impl McpServer {
             .cloned()
             .unwrap_or(serde_json::json!({}));
 
-        self.tools.call_tool(name, arguments).await
+        // Tool failures are reported in the result (isError) so the model can see them.
+        match self.tools.call_tool(name, arguments).await {
+            Ok(result) => Ok(result),
+            Err(e) => Ok(serde_json::json!({
+                "content": [{ "type": "text", "text": format!("{:#}", e) }],
+                "isError": true
+            })),
+        }
     }
 
     async fn handle_resources_list(&self) -> Result<serde_json::Value> {

@@ -60,7 +60,7 @@ pub async fn execute(args: RiskArgs, client: &XplanClient, format: OutputFormat)
 
         RiskCommand::Update { client_id, profile, notes, time_horizon } => {
             let profile_level = RiskProfileLevel::from_str_loose(&profile)
-                .ok_or_else(|| anyhow::anyhow!("Invalid risk profile: {}", profile))?;
+                .ok_or_else(|| crate::cli::error::usage(format!("Invalid risk profile: {}", profile)))?;
 
             let request = UpdateRiskProfileRequest {
                 profile: profile_level,

@@ -43,63 +43,51 @@ pub async fn execute(args: McpArgs, client: XplanClient) -> Result<()> {
 
             match transport.to_lowercase().as_str() {
                 "stdio" => {
-                    println!("Starting MCP server on stdio...");
+                    // stdout is reserved for JSON-RPC messages.
+                    tracing::info!("Starting MCP server on stdio");
                     server.serve_stdio().await?;
                 }
                 "http" | "sse" => {
-                    println!("Starting MCP server on http://{}:{}", host, port);
                     server.serve_http(&host, port).await?;
                 }
                 _ => {
-                    anyhow::bail!("Unknown transport: {}. Use 'stdio' or 'http'.", transport);
+                    return Err(crate::cli::error::usage(format!("Unknown transport: {}. Use 'stdio' or 'http'.", transport)));
                 }
             }
         }
 
         McpCommand::Tools => {
+            let tools = McpServer::new(client).tool_definitions();
             println!("Available MCP Tools:");
             println!("====================");
-            println!();
-            println!("  search_clients");
-            println!("    Search for clients by name, email, or other criteria");
-            println!("    Parameters: query (string), status (optional), limit (optional)");
-            println!();
-            println!("  get_client_details");
-            println!("    Get full client profile with related data");
-            println!("    Parameters: client_id (string), include (optional array)");
-            println!();
-            println!("  get_portfolio_summary");
-            println!("    Get portfolio holdings and valuation");
-            println!("    Parameters: client_id (string), include_transactions (optional bool)");
-            println!();
-            println!("  get_insurance_coverage");
-            println!("    Get client's insurance coverage summary");
-            println!("    Parameters: client_id (string)");
-            println!();
-            println!("  get_superannuation_balance");
-            println!("    Get super fund details and balances");
-            println!("    Parameters: client_id (string)");
-            println!();
-            println!("  get_risk_profile");
-            println!("    Get client's risk profile and assessment");
-            println!("    Parameters: client_id (string)");
-            println!();
-            println!("  update_risk_profile");
-            println!("    Update client's risk profile");
-            println!("    Parameters: client_id (string), profile (string), notes (optional)");
-            println!();
-            println!("  generate_report");
-            println!("    Generate a PDF/CSV report");
-            println!("    Parameters: client_id (string), report_type (string), format (string)");
-            println!();
-            println!("  list_documents");
-            println!("    List documents for a client");
-            println!("    Parameters: client_id (string), type (optional)");
+            for tool in tools {
+                let name = tool["name"].as_str().unwrap_or_default();
+                let desc = tool["description"].as_str().unwrap_or_default();
+                let required: Vec<&str> = tool["inputSchema"]["required"]
+                    .as_array()
+                    .map(|a| a.iter().filter_map(|v| v.as_str()).collect())
+                    .unwrap_or_default();
+                let params: Vec<String> = tool["inputSchema"]["properties"]
+                    .as_object()
+                    .map(|o| {
+                        o.keys()
+                            .map(|k| if required.contains(&k.as_str()) { k.clone() } else { format!("{k}?") })
+                            .collect()
+                    })
+                    .unwrap_or_default();
+                println!();
+                println!("  {name}");
+                println!("    {desc}");
+                println!("    Parameters: {}", params.join(", "));
+            }
         }
 
         McpCommand::Resources => {
             println!("Available MCP Resources:");
             println!("========================");
+            println!();
+            println!("  xplan://clients");
+            println!("    List of all clients");
             println!();
             println!("  xplan://client/{{id}}");
             println!("    Client profile data");

@@ -5,6 +5,7 @@ use clap::{Args, Subcommand};
 
 use crate::api::models::*;
 use crate::api::XplanClient;
+use crate::cli::error::usage;
 use crate::cli::{OutputFormat, Outputter};
 
 #[derive(Args)]
@@ -49,7 +50,7 @@ pub enum ClientCommand {
         /// Search query
         query: String,
 
-        /// Search specific fields
+        /// Search specific fields (accepted but not yet applied)
         #[arg(long, value_delimiter = ',')]
         fields: Vec<String>,
 
@@ -120,13 +121,7 @@ pub async fn execute(args: ClientArgs, client: &XplanClient, format: OutputForma
             let mut filter = ClientFilter::new();
 
             if let Some(s) = status {
-                filter.status = match s.to_lowercase().as_str() {
-                    "active" => Some(EntityStatus::Active),
-                    "archived" => Some(EntityStatus::Archived),
-                    "prospect" => Some(EntityStatus::Prospect),
-                    "deceased" => Some(EntityStatus::Deceased),
-                    _ => None,
-                };
+                filter.status = Some(parse_status(&s)?);
             }
 
             if let Some(adv) = adviser {
@@ -140,6 +135,40 @@ pub async fn execute(args: ClientArgs, client: &XplanClient, format: OutputForma
             let clients = client.clients().search(filter).await?;
             let limited: Vec<_> = clients.into_iter().take(limit as usize).collect();
             out.output_list(&limited)?;
+        }
+
+        ClientCommand::Get { id, include } if format.is_json() && !include.is_empty() => {
+            // Emit a single JSON document: the client plus requested related data.
+            let client_data = client.clients().get(&id).await?;
+            let mut value = serde_json::to_value(&client_data)?;
+            for inc in include {
+                match inc.to_lowercase().as_str() {
+                    "portfolio" | "portfolios" => {
+                        value["portfolios"] = serde_json::to_value(client.portfolios().list_for_client(&id).await?)?;
+                    }
+                    "insurance" => {
+                        value["insurance"] = serde_json::to_value(client.insurance().list_for_client(&id).await?)?;
+                    }
+                    "super" | "superannuation" => {
+                        value["superannuation"] =
+                            serde_json::to_value(client.superannuation().list_for_client(&id).await?)?;
+                    }
+                    "risk" => {
+                        value["risk_profile"] = match client.risk_profiles().get(&id).await {
+                            Ok(p) => serde_json::to_value(p)?,
+                            Err(_) => serde_json::Value::Null,
+                        };
+                    }
+                    other => return Err(usage(format!(
+                        "Unknown include '{}' (expected portfolio, insurance, super or risk)", other
+                    ))),
+                }
+            }
+            if matches!(format, OutputFormat::Json) {
+                println!("{}", serde_json::to_string_pretty(&value)?);
+            } else {
+                println!("{}", value);
+            }
         }
 
         ClientCommand::Get { id, include } => {
@@ -170,12 +199,14 @@ pub async fn execute(args: ClientArgs, client: &XplanClient, format: OutputForma
                             out.output(&profile)?;
                         }
                     }
-                    _ => {}
+                    other => return Err(usage(format!(
+                        "Unknown include '{}' (expected portfolio, insurance, super or risk)", other
+                    ))),
                 }
             }
         }
 
-        ClientCommand::Search { query, fields, limit } => {
+        ClientCommand::Search { query, fields: _, limit } => {
             let filter = ClientFilter::new().with_query(&query);
             let results = client.clients().search(filter).await?;
             let limited: Vec<_> = results.into_iter().take(limit as usize).collect();
@@ -200,11 +231,7 @@ pub async fn execute(args: ClientArgs, client: &XplanClient, format: OutputForma
         }
 
         ClientCommand::Update { id, first_name, last_name, email, phone, status } => {
-            let status_parsed = status.and_then(|s| match s.to_lowercase().as_str() {
-                "active" => Some(EntityStatus::Active),
-                "archived" => Some(EntityStatus::Archived),
-                _ => None,
-            });
+            let status_parsed = status.as_deref().map(parse_status).transpose()?;
 
             let request = UpdateClientRequest {
                 first_name,
@@ -222,4 +249,17 @@ pub async fn execute(args: ClientArgs, client: &XplanClient, format: OutputForma
     }
 
     Ok(())
+}
+
+fn parse_status(s: &str) -> Result<EntityStatus> {
+    match s.to_lowercase().as_str() {
+        "active" => Ok(EntityStatus::Active),
+        "archived" => Ok(EntityStatus::Archived),
+        "prospect" => Ok(EntityStatus::Prospect),
+        "deceased" => Ok(EntityStatus::Deceased),
+        other => Err(usage(format!(
+            "Invalid status '{}' (expected active, archived, prospect or deceased)",
+            other
+        ))),
+    }
 }

@@ -159,6 +159,6 @@ fn parse_format(format: &str) -> Result<ReportFormat> {
         "pdf" => Ok(ReportFormat::Pdf),
         "csv" => Ok(ReportFormat::Csv),
         "json" => Ok(ReportFormat::Json),
-        _ => anyhow::bail!("Unsupported format: {}. Use pdf, csv, or json.", format),
+        _ => Err(crate::cli::error::usage(format!("Unsupported format: {}. Use pdf, csv, or json.", format))),
     }
 }

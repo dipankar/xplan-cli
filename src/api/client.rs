@@ -26,28 +26,107 @@ pub struct XplanClient {
     /// Mock client (if in mock mode)
     mock: Option<MockClient>,
 
-    /// Request timeout
-    timeout: Duration,
+    /// Retry policy for idempotent requests
+    retry: RetryPolicy,
+}
+
+/// Retry policy for transient failures (429, 502, 503, 504, connect/timeout errors).
+///
+/// Only idempotent methods (GET, HEAD, PUT, DELETE, OPTIONS) are retried.
+#[derive(Debug, Clone, Copy)]
+pub struct RetryPolicy {
+    /// Number of retries after the first attempt
+    pub max_retries: u32,
+    /// Base delay for exponential backoff
+    pub base_delay: Duration,
+    /// Upper bound for any single wait (including `Retry-After`)
+    pub max_delay: Duration,
+}
+
+impl Default for RetryPolicy {
+    fn default() -> Self {
+        Self {
+            max_retries: 3,
+            base_delay: Duration::from_millis(500),
+            max_delay: Duration::from_secs(30),
+        }
+    }
+}
+
+impl RetryPolicy {
+    /// No retries (useful in tests)
+    pub fn none() -> Self {
+        Self { max_retries: 0, ..Self::default() }
+    }
+
+    /// Backoff for the given retry attempt (0-based): base * 2^attempt plus up to 50% jitter.
+    pub fn backoff(&self, attempt: u32) -> Duration {
+        let exp = self.base_delay.saturating_mul(1u32 << attempt.min(16));
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.subsec_nanos())
+            .unwrap_or(0);
+        let jitter = exp.mul_f64((nanos % 500) as f64 / 1000.0);
+        (exp + jitter).min(self.max_delay)
+    }
+}
+
+fn is_retryable_status(status: reqwest::StatusCode) -> bool {
+    matches!(status.as_u16(), 429 | 502 | 503 | 504)
+}
+
+fn is_idempotent(method: &reqwest::Method) -> bool {
+    use reqwest::Method;
+    [Method::GET, Method::HEAD, Method::PUT, Method::DELETE, Method::OPTIONS].contains(method)
+}
+
+/// Parse a `Retry-After` header given in seconds.
+fn retry_after(response: &Response) -> Option<Duration> {
+    response
+        .headers()
+        .get(reqwest::header::RETRY_AFTER)
+        .and_then(|v| v.to_str().ok())
+        .and_then(|v| v.trim().parse::<u64>().ok())
+        .map(Duration::from_secs)
 }
 
 impl XplanClient {
     /// Create a new API client
+    ///
+    /// Credentials come from `XPLAN_API_KEY` + `XPLAN_API_SECRET` when both are
+    /// set, otherwise from the OS keyring.
     pub fn new(settings: &Settings) -> Result<Self, ApiError> {
-        let credentials = Credentials::load()
-            .map_err(|e| ApiError::AuthFailed(e.to_string()))?;
+        let credentials = match Credentials::from_env() {
+            Some(creds) => creds,
+            None => Credentials::load().map_err(|e| ApiError::AuthFailed(e.to_string()))?,
+        };
+        Self::with_credentials(
+            settings.api_base_url(),
+            credentials,
+            Duration::from_secs(settings.api.timeout_seconds),
+            RetryPolicy::default(),
+        )
+    }
 
+    /// Create a client for an explicit base URL and credentials (no keyring access).
+    pub fn with_credentials(
+        base_url: &str,
+        credentials: Credentials,
+        timeout: Duration,
+        retry: RetryPolicy,
+    ) -> Result<Self, ApiError> {
         let http = Client::builder()
-            .timeout(Duration::from_secs(settings.api.timeout_seconds))
+            .timeout(timeout)
+            .connect_timeout(timeout.min(Duration::from_secs(10)))
+            .user_agent(concat!("xplan-cli/", env!("CARGO_PKG_VERSION")))
             .build()?;
-
-        let auth = AuthHandler::new(credentials);
 
         Ok(Self {
             http,
-            base_url: settings.api_base_url().to_string(),
-            auth: Arc::new(RwLock::new(auth)),
+            base_url: base_url.trim_end_matches('/').to_string(),
+            auth: Arc::new(RwLock::new(AuthHandler::new(credentials))),
             mock: None,
-            timeout: Duration::from_secs(settings.api.timeout_seconds),
+            retry,
         })
     }
 
@@ -58,7 +137,7 @@ impl XplanClient {
             base_url: "https://mock.xplan.local".to_string(),
             auth: Arc::new(RwLock::new(AuthHandler::new(Credentials::default()))),
             mock: Some(MockClient::new()),
-            timeout: Duration::from_secs(30),
+            retry: RetryPolicy::none(),
         }
     }
 
@@ -134,9 +213,49 @@ impl XplanClient {
     }
 
     /// Execute a request and handle the response
+    ///
+    /// Idempotent requests are retried on 429/502/503/504 and on connection
+    /// errors or timeouts, with exponential backoff and jitter, honouring
+    /// `Retry-After` (capped at the policy's `max_delay`).
     pub async fn execute(&self, request: RequestBuilder) -> Result<Response, ApiError> {
-        let response = request.send().await?;
+        let retryable = request
+            .try_clone()
+            .and_then(|r| r.build().ok())
+            .map(|r| is_idempotent(r.method()))
+            .unwrap_or(false);
 
+        let mut attempt = 0u32;
+        let mut current = request;
+        loop {
+            let next = if retryable && attempt < self.retry.max_retries {
+                current.try_clone()
+            } else {
+                None
+            };
+
+            match current.send().await {
+                Ok(response) if is_retryable_status(response.status()) && next.is_some() => {
+                    let wait = retry_after(&response)
+                        .map(|d| d.min(self.retry.max_delay))
+                        .unwrap_or_else(|| self.retry.backoff(attempt));
+                    tracing::debug!(status = %response.status(), ?wait, attempt, "retrying request");
+                    tokio::time::sleep(wait).await;
+                }
+                Ok(response) => return Self::check_status(response).await,
+                Err(e) if (e.is_connect() || e.is_timeout()) && next.is_some() => {
+                    let wait = self.retry.backoff(attempt);
+                    tracing::debug!(error = %e, ?wait, attempt, "retrying after network error");
+                    tokio::time::sleep(wait).await;
+                }
+                Err(e) => return Err(ApiError::Network(e)),
+            }
+
+            attempt += 1;
+            current = next.expect("checked above");
+        }
+    }
+
+    async fn check_status(response: Response) -> Result<Response, ApiError> {
         let status = response.status();
 
         if status.is_success() {
@@ -150,13 +269,8 @@ impl XplanClient {
             let text = response.text().await.unwrap_or_default();
             Err(ApiError::NotFound(text))
         } else if status == reqwest::StatusCode::TOO_MANY_REQUESTS {
-            let retry_after = response
-                .headers()
-                .get("Retry-After")
-                .and_then(|v| v.to_str().ok())
-                .and_then(|v| v.parse().ok())
-                .unwrap_or(60);
-            Err(ApiError::RateLimited(retry_after))
+            let secs = retry_after(&response).map(|d| d.as_secs()).unwrap_or(60);
+            Err(ApiError::RateLimited(secs))
         } else if status.is_client_error() {
             let text = response.text().await.unwrap_or_default();
             Err(ApiError::Validation(text))
