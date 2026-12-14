@@ -1,6 +1,6 @@
 //! Output formatting for CLI
 
-use comfy_table::{Table, ContentArrangement, presets::UTF8_FULL};
+use comfy_table::{presets::UTF8_FULL, ContentArrangement, Table};
 use serde::Serialize;
 
 /// Output format options
@@ -239,7 +239,10 @@ impl TableDisplay for PortfolioSummary {
                 &item.name,
                 &item.portfolio_type.to_string(),
                 &item.total_value.to_string(),
-                item.return_1y.map(|r| r.to_string()).as_deref().unwrap_or("-"),
+                item.return_1y
+                    .map(|r| r.to_string())
+                    .as_deref()
+                    .unwrap_or("-"),
             ]);
         }
         table
@@ -299,7 +302,14 @@ impl TableDisplay for InsurancePolicySummary {
     fn to_table_list(items: &[Self]) -> Table {
         let mut table = Table::new();
         table.load_preset(UTF8_FULL);
-        table.set_header(vec!["ID", "Type", "Provider", "Sum Insured", "Premium", "Status"]);
+        table.set_header(vec![
+            "ID",
+            "Type",
+            "Provider",
+            "Sum Insured",
+            "Premium",
+            "Status",
+        ]);
         for item in items {
             table.add_row(vec![
                 &item.id,
@@ -375,7 +385,8 @@ impl TableDisplay for DocumentSummary {
         table.load_preset(UTF8_FULL);
         table.set_header(vec!["ID", "Name", "Type", "File", "Size"]);
         for item in items {
-            let size = item.file_size
+            let size = item
+                .file_size
                 .map(|s| format_bytes(s))
                 .unwrap_or_else(|| "-".to_string());
             table.add_row(vec![

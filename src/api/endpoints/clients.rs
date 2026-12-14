@@ -15,7 +15,10 @@ impl<'a> ClientsEndpoint<'a> {
     }
 
     /// List all clients
-    pub async fn list(&self, pagination: Option<Pagination>) -> Result<Vec<ClientSummary>, ApiError> {
+    pub async fn list(
+        &self,
+        pagination: Option<Pagination>,
+    ) -> Result<Vec<ClientSummary>, ApiError> {
         if let Some(mock) = self.client.mock_client() {
             return Ok(mock.clients().list());
         }
@@ -39,7 +42,9 @@ impl<'a> ClientsEndpoint<'a> {
     /// Get a single client by ID
     pub async fn get(&self, id: &str) -> Result<Client, ApiError> {
         if let Some(mock) = self.client.mock_client() {
-            return mock.clients().get(id)
+            return mock
+                .clients()
+                .get(id)
                 .ok_or_else(|| ApiError::NotFound(format!("Client {} not found", id)));
         }
 
@@ -84,8 +89,7 @@ impl<'a> ClientsEndpoint<'a> {
             return Err(ApiError::Mock("Create not supported in mock mode".into()));
         }
 
-        let request = self.client.post("entity/client-v4").await?
-            .json(&req);
+        let request = self.client.post("entity/client-v4").await?.json(&req);
         let response = self.client.execute(request).await?;
         let client: Client = response.json().await?;
         Ok(client)
@@ -97,7 +101,10 @@ impl<'a> ClientsEndpoint<'a> {
             return Err(ApiError::Mock("Update not supported in mock mode".into()));
         }
 
-        let request = self.client.patch(&format!("entity/client-v4/{}", id)).await?
+        let request = self
+            .client
+            .patch(&format!("entity/client-v4/{}", id))
+            .await?
             .json(&req);
         let response = self.client.execute(request).await?;
         let client: Client = response.json().await?;

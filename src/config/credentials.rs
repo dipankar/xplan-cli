@@ -49,7 +49,11 @@ pub enum AuthMethod {
 impl std::fmt::Debug for Credentials {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         fn redact(v: &Option<String>) -> &'static str {
-            if v.is_some() { "<redacted>" } else { "None" }
+            if v.is_some() {
+                "<redacted>"
+            } else {
+                "None"
+            }
         }
         f.debug_struct("Credentials")
             .field("app_id", &self.app_id)
@@ -108,8 +112,7 @@ impl Credentials {
 
         match entry.get_password() {
             Ok(json) => {
-                serde_json::from_str(&json)
-                    .map_err(|e| ConfigError::Invalid(e.to_string()))
+                serde_json::from_str(&json).map_err(|e| ConfigError::Invalid(e.to_string()))
             }
             Err(keyring::Error::NoEntry) => Ok(Self::default()),
             Err(e) => Err(ConfigError::Keyring(e.to_string())),
@@ -121,10 +124,10 @@ impl Credentials {
         let entry = keyring::Entry::new(SERVICE_NAME, "credentials")
             .map_err(|e| ConfigError::Keyring(e.to_string()))?;
 
-        let json = serde_json::to_string(self)
-            .map_err(|e| ConfigError::Invalid(e.to_string()))?;
+        let json = serde_json::to_string(self).map_err(|e| ConfigError::Invalid(e.to_string()))?;
 
-        entry.set_password(&json)
+        entry
+            .set_password(&json)
             .map_err(|e| ConfigError::Keyring(e.to_string()))?;
 
         Ok(())

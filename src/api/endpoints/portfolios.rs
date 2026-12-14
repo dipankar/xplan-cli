@@ -17,12 +17,18 @@ impl<'a> PortfoliosEndpoint<'a> {
     }
 
     /// List portfolios for a client
-    pub async fn list_for_client(&self, client_id: &str) -> Result<Vec<PortfolioSummary>, ApiError> {
+    pub async fn list_for_client(
+        &self,
+        client_id: &str,
+    ) -> Result<Vec<PortfolioSummary>, ApiError> {
         if let Some(mock) = self.client.mock_client() {
             return Ok(mock.portfolios().list_for_client(client_id));
         }
 
-        let request = self.client.get(&format!("entity/client-v4/{}/portfolios", client_id)).await?;
+        let request = self
+            .client
+            .get(&format!("entity/client-v4/{}/portfolios", client_id))
+            .await?;
         let response = self.client.execute(request).await?;
         let data: Vec<PortfolioSummary> = response.json().await?;
         Ok(data)
@@ -31,7 +37,9 @@ impl<'a> PortfoliosEndpoint<'a> {
     /// Get a single portfolio by ID
     pub async fn get(&self, id: &str) -> Result<Portfolio, ApiError> {
         if let Some(mock) = self.client.mock_client() {
-            return mock.portfolios().get(id)
+            return mock
+                .portfolios()
+                .get(id)
                 .ok_or_else(|| ApiError::NotFound(format!("Portfolio {} not found", id)));
         }
 
@@ -42,12 +50,19 @@ impl<'a> PortfoliosEndpoint<'a> {
     }
 
     /// Get holdings for a portfolio
-    pub async fn holdings(&self, id: &str, as_of_date: Option<NaiveDate>) -> Result<Vec<Holding>, ApiError> {
+    pub async fn holdings(
+        &self,
+        id: &str,
+        as_of_date: Option<NaiveDate>,
+    ) -> Result<Vec<Holding>, ApiError> {
         if let Some(mock) = self.client.mock_client() {
             return Ok(mock.portfolios().holdings(id));
         }
 
-        let mut request = self.client.get(&format!("portfolio/{}/holdings", id)).await?;
+        let mut request = self
+            .client
+            .get(&format!("portfolio/{}/holdings", id))
+            .await?;
 
         if let Some(date) = as_of_date {
             request = request.query(&[("as_of_date", date.to_string())]);
@@ -70,7 +85,10 @@ impl<'a> PortfoliosEndpoint<'a> {
             return Ok(mock.portfolios().transactions(id));
         }
 
-        let mut request = self.client.get(&format!("portfolio/{}/transactions", id)).await?;
+        let mut request = self
+            .client
+            .get(&format!("portfolio/{}/transactions", id))
+            .await?;
 
         if let Some(start) = start_date {
             request = request.query(&[("start_date", start.to_string())]);
@@ -90,13 +108,21 @@ impl<'a> PortfoliosEndpoint<'a> {
     }
 
     /// Get portfolio performance
-    pub async fn performance(&self, id: &str, period: Option<&str>) -> Result<PortfolioPerformance, ApiError> {
+    pub async fn performance(
+        &self,
+        id: &str,
+        period: Option<&str>,
+    ) -> Result<PortfolioPerformance, ApiError> {
         if let Some(mock) = self.client.mock_client() {
-            return mock.portfolios().performance(id)
-                .ok_or_else(|| ApiError::NotFound(format!("Performance data not found for {}", id)));
+            return mock.portfolios().performance(id).ok_or_else(|| {
+                ApiError::NotFound(format!("Performance data not found for {}", id))
+            });
         }
 
-        let mut request = self.client.get(&format!("portfolio/{}/performance", id)).await?;
+        let mut request = self
+            .client
+            .get(&format!("portfolio/{}/performance", id))
+            .await?;
 
         if let Some(p) = period {
             request = request.query(&[("period", p)]);

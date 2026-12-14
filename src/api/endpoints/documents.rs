@@ -1,6 +1,5 @@
 //! Documents API endpoint
 
-
 use crate::api::client::XplanClient;
 use crate::api::models::*;
 use crate::api::{ApiError, Pagination};
@@ -16,7 +15,11 @@ impl<'a> DocumentsEndpoint<'a> {
     }
 
     /// List documents for a client
-    pub async fn list(&self, filter: DocumentFilter, pagination: Option<Pagination>) -> Result<Vec<DocumentSummary>, ApiError> {
+    pub async fn list(
+        &self,
+        filter: DocumentFilter,
+        pagination: Option<Pagination>,
+    ) -> Result<Vec<DocumentSummary>, ApiError> {
         if let Some(mock) = self.client.mock_client() {
             return Ok(mock.documents().list(&filter));
         }
@@ -50,7 +53,9 @@ impl<'a> DocumentsEndpoint<'a> {
     /// Get a single document by ID
     pub async fn get(&self, id: &str) -> Result<Document, ApiError> {
         if let Some(mock) = self.client.mock_client() {
-            return mock.documents().get(id)
+            return mock
+                .documents()
+                .get(id)
                 .ok_or_else(|| ApiError::NotFound(format!("Document {} not found", id)));
         }
 
@@ -107,7 +112,8 @@ impl<'a> DocumentsEndpoint<'a> {
         let file_content = std::fs::read(&req.file_path)
             .map_err(|e| ApiError::Server(format!("Failed to read file: {}", e)))?;
 
-        let file_name = req.file_path
+        let file_name = req
+            .file_path
             .file_name()
             .and_then(|n| n.to_str())
             .unwrap_or("document")
@@ -126,7 +132,10 @@ impl<'a> DocumentsEndpoint<'a> {
         let form = reqwest::multipart::Form::new()
             .text("client_id", req.client_id)
             .text("name", req.name)
-            .text("document_type", format!("{:?}", req.document_type).to_lowercase())
+            .text(
+                "document_type",
+                format!("{:?}", req.document_type).to_lowercase(),
+            )
             .part("file", file_part);
 
         let form = if let Some(desc) = req.description {
@@ -141,8 +150,7 @@ impl<'a> DocumentsEndpoint<'a> {
             form
         };
 
-        let request = self.client.post("docnote").await?
-            .multipart(form);
+        let request = self.client.post("docnote").await?.multipart(form);
         let response = self.client.execute(request).await?;
         let document: Document = response.json().await?;
         Ok(document)

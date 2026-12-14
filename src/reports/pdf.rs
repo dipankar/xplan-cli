@@ -4,8 +4,8 @@
 //! professional-looking reports. Falls back to text output when fonts
 //! are not available.
 
-use std::path::Path;
 use anyhow::Result;
+use std::path::Path;
 
 /// PDF generator wrapper
 pub struct PdfGenerator {
@@ -23,9 +23,7 @@ enum PdfLine {
 
 impl PdfGenerator {
     pub fn new() -> Self {
-        Self {
-            lines: Vec::new(),
-        }
+        Self { lines: Vec::new() }
     }
 
     /// Add a title to the document
@@ -50,7 +48,8 @@ impl PdfGenerator {
 
     /// Add a key-value pair
     pub fn add_field(&mut self, label: &str, value: &str) {
-        self.lines.push(PdfLine::Field(label.to_string(), value.to_string()));
+        self.lines
+            .push(PdfLine::Field(label.to_string(), value.to_string()));
     }
 
     /// Add a line break
@@ -71,10 +70,10 @@ impl PdfGenerator {
     }
 
     fn try_save_pdf(&self, path: &Path) -> Result<()> {
-        use genpdf::{Document, Element, SimplePageDecorator};
         use genpdf::elements::{Break, Paragraph};
         use genpdf::fonts;
         use genpdf::style::Style;
+        use genpdf::{Document, Element, SimplePageDecorator};
 
         // Try to find Liberation Sans on the system
         let font_paths = [
@@ -174,7 +173,10 @@ impl PdfGenerator {
         }
 
         if path.extension().map(|e| e == "pdf").unwrap_or(false) {
-            println!("Note: PDF fonts not available. Report saved as: {}", text_path.display());
+            println!(
+                "Note: PDF fonts not available. Report saved as: {}",
+                text_path.display()
+            );
         }
 
         Ok(())

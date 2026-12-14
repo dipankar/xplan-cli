@@ -89,7 +89,11 @@ pub async fn execute(args: DocumentArgs, client: &XplanClient, format: OutputFor
     let out = Outputter::new(format);
 
     match args.command {
-        DocumentCommand::List { client: client_id, r#type, limit } => {
+        DocumentCommand::List {
+            client: client_id,
+            r#type,
+            limit,
+        } => {
             let mut filter = DocumentFilter::default();
 
             if let Some(cid) = client_id {
@@ -110,13 +114,22 @@ pub async fn execute(args: DocumentArgs, client: &XplanClient, format: OutputFor
             println!("{}", serde_json::to_string_pretty(&document)?);
         }
 
-        DocumentCommand::Upload { client_id, file, r#type, name, description, category } => {
+        DocumentCommand::Upload {
+            client_id,
+            file,
+            r#type,
+            name,
+            description,
+            category,
+        } => {
             if !file.exists() {
-                return Err(crate::cli::error::usage(format!("File not found: {}", file.display())));
+                return Err(crate::cli::error::usage(format!(
+                    "File not found: {}",
+                    file.display()
+                )));
             }
 
-            let doc_type = DocumentType::from_str_loose(&r#type)
-                .unwrap_or(DocumentType::Other);
+            let doc_type = DocumentType::from_str_loose(&r#type).unwrap_or(DocumentType::Other);
 
             let doc_name = name.unwrap_or_else(|| {
                 file.file_name()

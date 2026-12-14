@@ -1,8 +1,8 @@
 //! MCP resource definitions
 
-use std::sync::Arc;
 use anyhow::Result;
 use serde_json::json;
+use std::sync::Arc;
 use tokio::sync::RwLock;
 
 use crate::api::models::*;

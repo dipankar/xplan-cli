@@ -37,11 +37,11 @@ pub async fn generate(
     pdf.add_paragraph(
         "This Statement of Advice (SOA) sets out our recommendations based on your \
          personal circumstances, goals, and objectives. It contains important information \
-         to help you make an informed decision about the strategies we recommend."
+         to help you make an informed decision about the strategies we recommend.",
     );
     pdf.add_paragraph(
         "Please read this document carefully. If you have any questions, please contact us \
-         before proceeding with any recommendations."
+         before proceeding with any recommendations.",
     );
 
     // Section 2: Current Situation
@@ -89,7 +89,10 @@ pub async fn generate(
         pdf.add_paragraph("Current Insurance");
         pdf.add_field("Life Cover", &coverage.total_life_cover.to_string());
         pdf.add_field("TPD Cover", &coverage.total_tpd_cover.to_string());
-        pdf.add_field("Income Protection", &coverage.total_income_cover.to_string());
+        pdf.add_field(
+            "Income Protection",
+            &coverage.total_income_cover.to_string(),
+        );
     }
 
     // Risk Profile
@@ -104,9 +107,7 @@ pub async fn generate(
 
     // Section 3: Goals and Objectives
     pdf.add_section("3. Your Goals and Objectives");
-    pdf.add_paragraph(
-        "Based on our discussions, we understand your key goals and objectives are:"
-    );
+    pdf.add_paragraph("Based on our discussions, we understand your key goals and objectives are:");
     pdf.add_paragraph("- Build wealth for retirement");
     pdf.add_paragraph("- Ensure adequate insurance protection");
     pdf.add_paragraph("- Maximise tax-effective investment strategies");
@@ -121,26 +122,22 @@ pub async fn generate(
     pdf.add_break();
     pdf.add_paragraph("Investment Strategy");
     pdf.add_paragraph(
-        "We recommend maintaining a diversified portfolio consistent with your risk profile."
+        "We recommend maintaining a diversified portfolio consistent with your risk profile.",
     );
 
     pdf.add_break();
     pdf.add_paragraph("Superannuation Strategy");
     pdf.add_paragraph(
-        "Consider maximising concessional contributions to take advantage of tax benefits."
+        "Consider maximising concessional contributions to take advantage of tax benefits.",
     );
 
     pdf.add_break();
     pdf.add_paragraph("Insurance Strategy");
-    pdf.add_paragraph(
-        "Review your insurance needs to ensure adequate coverage for your family."
-    );
+    pdf.add_paragraph("Review your insurance needs to ensure adequate coverage for your family.");
 
     // Section 5: Implementation
     pdf.add_section("5. Implementation");
-    pdf.add_paragraph(
-        "To implement these recommendations, we will:"
-    );
+    pdf.add_paragraph("To implement these recommendations, we will:");
     pdf.add_paragraph("1. Review and rebalance your investment portfolio");
     pdf.add_paragraph("2. Process any superannuation contribution changes");
     pdf.add_paragraph("3. Arrange any insurance policy amendments");
@@ -148,9 +145,7 @@ pub async fn generate(
 
     // Section 6: Ongoing Service
     pdf.add_section("6. Ongoing Service");
-    pdf.add_paragraph(
-        "As part of our ongoing service, we will provide:"
-    );
+    pdf.add_paragraph("As part of our ongoing service, we will provide:");
     pdf.add_paragraph("- Annual review meeting");
     pdf.add_paragraph("- Quarterly portfolio reports");
     pdf.add_paragraph("- Regular investment monitoring");
@@ -161,18 +156,18 @@ pub async fn generate(
     pdf.add_section("7. Important Information");
     pdf.add_paragraph(
         "This advice is based on information provided by you and current market conditions. \
-         Please notify us of any changes to your circumstances."
+         Please notify us of any changes to your circumstances.",
     );
     pdf.add_paragraph(
         "Past performance is not a reliable indicator of future performance. \
-         The value of investments may rise or fall."
+         The value of investments may rise or fall.",
     );
 
     // Authority to Proceed
     pdf.add_section("Authority to Proceed");
     pdf.add_paragraph(
         "By signing below, you confirm that you have read and understood this Statement of Advice \
-         and authorise us to proceed with the recommendations."
+         and authorise us to proceed with the recommendations.",
     );
     pdf.add_break();
     pdf.add_paragraph("Client Signature: _______________________");

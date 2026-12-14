@@ -42,7 +42,11 @@ pub enum InsuranceCommand {
     },
 }
 
-pub async fn execute(args: InsuranceArgs, client: &XplanClient, format: OutputFormat) -> Result<()> {
+pub async fn execute(
+    args: InsuranceArgs,
+    client: &XplanClient,
+    format: OutputFormat,
+) -> Result<()> {
     let out = Outputter::new(format);
 
     match args.command {

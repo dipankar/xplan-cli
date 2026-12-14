@@ -1,10 +1,10 @@
 //! Configuration management for xplan-cli
 
-mod settings;
 mod credentials;
+mod settings;
 
+pub use credentials::{AuthMethod, Credentials};
 pub use settings::Settings;
-pub use credentials::{Credentials, AuthMethod};
 
 use thiserror::Error;
 

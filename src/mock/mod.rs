@@ -64,13 +64,17 @@ impl<'a> MockClientsEndpoint<'a> {
     }
 
     pub fn search(&self, filter: &ClientFilter) -> Vec<ClientSummary> {
-        self.data.clients
+        self.data
+            .clients
             .iter()
             .filter(|c| {
                 if let Some(query) = &filter.query {
                     let query_lower = query.to_lowercase();
                     let name_match = c.entity_name.to_lowercase().contains(&query_lower);
-                    let email_match = c.contact.email.as_ref()
+                    let email_match = c
+                        .contact
+                        .email
+                        .as_ref()
                         .map(|e| e.to_lowercase().contains(&query_lower))
                         .unwrap_or(false);
                     if !name_match && !email_match {
@@ -101,7 +105,8 @@ pub struct MockPortfoliosEndpoint<'a> {
 
 impl<'a> MockPortfoliosEndpoint<'a> {
     pub fn list_for_client(&self, client_id: &str) -> Vec<PortfolioSummary> {
-        self.data.portfolios
+        self.data
+            .portfolios
             .iter()
             .filter(|p| p.client_id == client_id)
             .map(|p| p.clone().into())
@@ -113,7 +118,8 @@ impl<'a> MockPortfoliosEndpoint<'a> {
     }
 
     pub fn holdings(&self, id: &str) -> Vec<Holding> {
-        self.data.portfolios
+        self.data
+            .portfolios
             .iter()
             .find(|p| p.id == id)
             .map(|p| p.holdings.clone())
@@ -121,7 +127,8 @@ impl<'a> MockPortfoliosEndpoint<'a> {
     }
 
     pub fn transactions(&self, id: &str) -> Vec<Transaction> {
-        self.data.transactions
+        self.data
+            .transactions
             .iter()
             .filter(|t| t.portfolio_id == id)
             .cloned()
@@ -129,7 +136,8 @@ impl<'a> MockPortfoliosEndpoint<'a> {
     }
 
     pub fn performance(&self, id: &str) -> Option<PortfolioPerformance> {
-        self.data.portfolios
+        self.data
+            .portfolios
             .iter()
             .find(|p| p.id == id)
             .and_then(|p| p.performance.clone())
@@ -143,7 +151,8 @@ pub struct MockInsuranceEndpoint<'a> {
 
 impl<'a> MockInsuranceEndpoint<'a> {
     pub fn list_for_client(&self, client_id: &str) -> Vec<InsurancePolicySummary> {
-        self.data.insurance_policies
+        self.data
+            .insurance_policies
             .iter()
             .filter(|p| p.client_id == client_id)
             .map(|p| p.clone().into())
@@ -151,11 +160,16 @@ impl<'a> MockInsuranceEndpoint<'a> {
     }
 
     pub fn get(&self, id: &str) -> Option<InsurancePolicy> {
-        self.data.insurance_policies.iter().find(|p| p.id == id).cloned()
+        self.data
+            .insurance_policies
+            .iter()
+            .find(|p| p.id == id)
+            .cloned()
     }
 
     pub fn list_by_type(&self, policy_type: InsurancePolicyType) -> Vec<InsurancePolicySummary> {
-        self.data.insurance_policies
+        self.data
+            .insurance_policies
             .iter()
             .filter(|p| p.policy_type == policy_type)
             .map(|p| p.clone().into())
@@ -165,29 +179,31 @@ impl<'a> MockInsuranceEndpoint<'a> {
     pub fn coverage(&self, client_id: &str) -> InsuranceCoverage {
         let policies: Vec<InsurancePolicySummary> = self.list_for_client(client_id);
 
-        let total_life = policies.iter()
+        let total_life = policies
+            .iter()
             .filter(|p| p.policy_type == InsurancePolicyType::Life)
             .map(|p| p.sum_insured.amount)
             .sum();
 
-        let total_tpd = policies.iter()
+        let total_tpd = policies
+            .iter()
             .filter(|p| p.policy_type == InsurancePolicyType::Tpd)
             .map(|p| p.sum_insured.amount)
             .sum();
 
-        let total_income = policies.iter()
+        let total_income = policies
+            .iter()
             .filter(|p| p.policy_type == InsurancePolicyType::Income)
             .map(|p| p.sum_insured.amount)
             .sum();
 
-        let total_trauma = policies.iter()
+        let total_trauma = policies
+            .iter()
             .filter(|p| p.policy_type == InsurancePolicyType::Trauma)
             .map(|p| p.sum_insured.amount)
             .sum();
 
-        let total_premium = policies.iter()
-            .map(|p| p.premium.amount)
-            .sum();
+        let total_premium = policies.iter().map(|p| p.premium.amount).sum();
 
         InsuranceCoverage {
             client_id: client_id.to_string(),
@@ -208,7 +224,8 @@ pub struct MockSuperannuationEndpoint<'a> {
 
 impl<'a> MockSuperannuationEndpoint<'a> {
     pub fn list_for_client(&self, client_id: &str) -> Vec<SuperannuationSummary> {
-        self.data.super_funds
+        self.data
+            .super_funds
             .iter()
             .filter(|f| f.client_id == client_id)
             .map(|f| f.clone().into())
@@ -220,7 +237,8 @@ impl<'a> MockSuperannuationEndpoint<'a> {
     }
 
     pub fn contributions(&self, fund_id: &str) -> Vec<Contribution> {
-        self.data.contributions
+        self.data
+            .contributions
             .iter()
             .filter(|c| c.fund_id == fund_id)
             .cloned()
@@ -243,7 +261,8 @@ impl<'a> MockSuperannuationEndpoint<'a> {
     }
 
     pub fn investment_options(&self, fund_id: &str) -> Vec<InvestmentOption> {
-        self.data.super_funds
+        self.data
+            .super_funds
             .iter()
             .find(|f| f.id == fund_id)
             .map(|f| f.investment_options.clone())
@@ -258,7 +277,11 @@ pub struct MockRiskProfilesEndpoint<'a> {
 
 impl<'a> MockRiskProfilesEndpoint<'a> {
     pub fn get(&self, client_id: &str) -> Option<RiskProfile> {
-        self.data.risk_profiles.iter().find(|r| r.client_id == client_id).cloned()
+        self.data
+            .risk_profiles
+            .iter()
+            .find(|r| r.client_id == client_id)
+            .cloned()
     }
 }
 
@@ -269,7 +292,8 @@ pub struct MockDocumentsEndpoint<'a> {
 
 impl<'a> MockDocumentsEndpoint<'a> {
     pub fn list(&self, filter: &DocumentFilter) -> Vec<DocumentSummary> {
-        self.data.documents
+        self.data
+            .documents
             .iter()
             .filter(|d| {
                 if let Some(client_id) = &filter.client_id {

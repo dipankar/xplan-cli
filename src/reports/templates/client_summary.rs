@@ -73,7 +73,10 @@ pub async fn generate(pdf: &mut PdfGenerator, client: &Client, api: &XplanClient
         pdf.add_section("Insurance Summary");
         pdf.add_field("Life Cover", &coverage.total_life_cover.to_string());
         pdf.add_field("TPD Cover", &coverage.total_tpd_cover.to_string());
-        pdf.add_field("Income Protection", &coverage.total_income_cover.to_string());
+        pdf.add_field(
+            "Income Protection",
+            &coverage.total_income_cover.to_string(),
+        );
         pdf.add_field("Trauma Cover", &coverage.total_trauma_cover.to_string());
         pdf.add_field("Annual Premium", &coverage.total_annual_premium.to_string());
     }

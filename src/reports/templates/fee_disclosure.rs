@@ -6,11 +6,7 @@ use chrono::Local;
 use crate::api::models::Client;
 use crate::reports::pdf::PdfGenerator;
 
-pub async fn generate(
-    pdf: &mut PdfGenerator,
-    client: &Client,
-    period: &str,
-) -> Result<()> {
+pub async fn generate(pdf: &mut PdfGenerator, client: &Client, period: &str) -> Result<()> {
     // Title
     pdf.add_title("Fee Disclosure Statement");
     pdf.add_subtitle(&format!("Period: {}", period));
@@ -39,7 +35,10 @@ pub async fn generate(
     pdf.add_section("Detailed Fee Breakdown");
 
     pdf.add_paragraph("Ongoing Advice Fee");
-    pdf.add_field("  - Service provided", "Annual review, portfolio monitoring");
+    pdf.add_field(
+        "  - Service provided",
+        "Annual review, portfolio monitoring",
+    );
     pdf.add_field("  - Amount", "$2,200.00 (incl. GST)");
     pdf.add_field("  - Payment method", "Deducted from platform");
 
@@ -64,14 +63,14 @@ pub async fn generate(
     pdf.add_paragraph(
         "You have the right to request that we cease deducting fees from your account. \
          If you wish to terminate our fee arrangement, please contact us in writing. \
-         Any fees already deducted will not be refunded unless required by law."
+         Any fees already deducted will not be refunded unless required by law.",
     );
 
     // Contact
     pdf.add_section("Contact Us");
     pdf.add_paragraph(
         "If you have any questions about this Fee Disclosure Statement, \
-         please contact your financial adviser."
+         please contact your financial adviser.",
     );
 
     Ok(())

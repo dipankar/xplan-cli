@@ -4,4 +4,4 @@ mod generator;
 mod pdf;
 mod templates;
 
-pub use generator::{ReportGenerator, ReportType, ReportFormat};
+pub use generator::{ReportFormat, ReportGenerator, ReportType};

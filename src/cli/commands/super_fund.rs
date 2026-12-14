@@ -69,12 +69,18 @@ pub async fn execute(args: SuperArgs, client: &XplanClient, format: OutputFormat
         }
 
         SuperCommand::Contributions { fund_id, year } => {
-            let contributions = client.superannuation().contributions(&fund_id, year.as_deref()).await?;
+            let contributions = client
+                .superannuation()
+                .contributions(&fund_id, year.as_deref())
+                .await?;
             println!("{}", serde_json::to_string_pretty(&contributions)?);
         }
 
         SuperCommand::Caps { client_id, year } => {
-            let caps = client.superannuation().contribution_caps(&client_id, year.as_deref()).await?;
+            let caps = client
+                .superannuation()
+                .contribution_caps(&client_id, year.as_deref())
+                .await?;
 
             println!("Contribution Caps for FY{}", caps.financial_year);
             println!("================================");

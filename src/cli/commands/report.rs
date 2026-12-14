@@ -6,7 +6,7 @@ use anyhow::Result;
 use clap::{Args, Subcommand};
 
 use crate::api::XplanClient;
-use crate::reports::{ReportGenerator, ReportType, ReportFormat};
+use crate::reports::{ReportFormat, ReportGenerator, ReportType};
 
 #[derive(Args)]
 pub struct ReportArgs {
@@ -92,47 +92,69 @@ pub async fn execute(args: ReportArgs, client: &XplanClient) -> Result<()> {
     let generator = ReportGenerator::new(client);
 
     match args.command {
-        ReportCommand::ClientSummary { client_id, report_format, output } => {
+        ReportCommand::ClientSummary {
+            client_id,
+            report_format,
+            output,
+        } => {
             let fmt = parse_format(&report_format)?;
-            let path = generator.generate(
-                ReportType::ClientSummary,
-                &client_id,
-                fmt,
-                &output,
-            ).await?;
+            let path = generator
+                .generate(ReportType::ClientSummary, &client_id, fmt, &output)
+                .await?;
             println!("Report generated: {}", path.display());
         }
 
-        ReportCommand::PortfolioValuation { client_id, date, report_format, output } => {
+        ReportCommand::PortfolioValuation {
+            client_id,
+            date,
+            report_format,
+            output,
+        } => {
             let fmt = parse_format(&report_format)?;
-            let path = generator.generate(
-                ReportType::PortfolioValuation { as_of_date: date },
-                &client_id,
-                fmt,
-                &output,
-            ).await?;
+            let path = generator
+                .generate(
+                    ReportType::PortfolioValuation { as_of_date: date },
+                    &client_id,
+                    fmt,
+                    &output,
+                )
+                .await?;
             println!("Report generated: {}", path.display());
         }
 
-        ReportCommand::FeeDisclosure { client_id, period, report_format, output } => {
+        ReportCommand::FeeDisclosure {
+            client_id,
+            period,
+            report_format,
+            output,
+        } => {
             let fmt = parse_format(&report_format)?;
-            let path = generator.generate(
-                ReportType::FeeDisclosure { period },
-                &client_id,
-                fmt,
-                &output,
-            ).await?;
+            let path = generator
+                .generate(
+                    ReportType::FeeDisclosure { period },
+                    &client_id,
+                    fmt,
+                    &output,
+                )
+                .await?;
             println!("Report generated: {}", path.display());
         }
 
-        ReportCommand::Soa { client_id, adviser_name, report_format, output } => {
+        ReportCommand::Soa {
+            client_id,
+            adviser_name,
+            report_format,
+            output,
+        } => {
             let fmt = parse_format(&report_format)?;
-            let path = generator.generate(
-                ReportType::StatementOfAdvice { adviser_name },
-                &client_id,
-                fmt,
-                &output,
-            ).await?;
+            let path = generator
+                .generate(
+                    ReportType::StatementOfAdvice { adviser_name },
+                    &client_id,
+                    fmt,
+                    &output,
+                )
+                .await?;
             println!("Report generated: {}", path.display());
         }
 
@@ -159,6 +181,9 @@ fn parse_format(format: &str) -> Result<ReportFormat> {
         "pdf" => Ok(ReportFormat::Pdf),
         "csv" => Ok(ReportFormat::Csv),
         "json" => Ok(ReportFormat::Json),
-        _ => Err(crate::cli::error::usage(format!("Unsupported format: {}. Use pdf, csv, or json.", format))),
+        _ => Err(crate::cli::error::usage(format!(
+            "Unsupported format: {}. Use pdf, csv, or json.",
+            format
+        ))),
     }
 }

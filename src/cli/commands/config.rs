@@ -87,11 +87,13 @@ pub async fn execute(args: ConfigArgs, settings: &Settings, format: OutputFormat
                 "api.base_url" => new_settings.api.base_url = value,
                 "api.uat_url" => new_settings.api.uat_url = value,
                 "api.timeout_seconds" => {
-                    new_settings.api.timeout_seconds = value.parse()
+                    new_settings.api.timeout_seconds = value
+                        .parse()
                         .map_err(|_| usage("Invalid timeout value (expected whole seconds)"))?;
                 }
                 "api.use_uat" => {
-                    new_settings.api.use_uat = value.parse()
+                    new_settings.api.use_uat = value
+                        .parse()
                         .map_err(|_| usage("Invalid boolean value (expected true or false)"))?;
                 }
                 "output.default_format" => {
@@ -104,15 +106,18 @@ pub async fn execute(args: ConfigArgs, settings: &Settings, format: OutputFormat
                     new_settings.output.default_format = value;
                 }
                 "output.color" => {
-                    new_settings.output.color = value.parse()
+                    new_settings.output.color = value
+                        .parse()
                         .map_err(|_| usage("Invalid boolean value (expected true or false)"))?;
                 }
                 "output.pretty" => {
-                    new_settings.output.pretty = value.parse()
+                    new_settings.output.pretty = value
+                        .parse()
                         .map_err(|_| usage("Invalid boolean value (expected true or false)"))?;
                 }
                 "mock.enabled" => {
-                    new_settings.mock.enabled = value.parse()
+                    new_settings.mock.enabled = value
+                        .parse()
                         .map_err(|_| usage("Invalid boolean value (expected true or false)"))?;
                 }
                 _ => return Err(usage(format!("Unknown configuration key: {}", key))),
@@ -146,7 +151,10 @@ pub async fn execute(args: ConfigArgs, settings: &Settings, format: OutputFormat
             let config_path = Settings::config_path();
 
             if config_path.exists() && !force {
-                println!("Configuration file already exists at: {}", config_path.display());
+                println!(
+                    "Configuration file already exists at: {}",
+                    config_path.display()
+                );
                 println!("Use --force to overwrite.");
                 return Ok(());
             }

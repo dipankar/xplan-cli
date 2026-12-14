@@ -38,7 +38,11 @@ pub enum McpCommand {
 
 pub async fn execute(args: McpArgs, client: XplanClient) -> Result<()> {
     match args.command {
-        McpCommand::Serve { transport, port, host } => {
+        McpCommand::Serve {
+            transport,
+            port,
+            host,
+        } => {
             let server = McpServer::new(client);
 
             match transport.to_lowercase().as_str() {
@@ -51,7 +55,10 @@ pub async fn execute(args: McpArgs, client: XplanClient) -> Result<()> {
                     server.serve_http(&host, port).await?;
                 }
                 _ => {
-                    return Err(crate::cli::error::usage(format!("Unknown transport: {}. Use 'stdio' or 'http'.", transport)));
+                    return Err(crate::cli::error::usage(format!(
+                        "Unknown transport: {}. Use 'stdio' or 'http'.",
+                        transport
+                    )));
                 }
             }
         }
@@ -71,7 +78,13 @@ pub async fn execute(args: McpArgs, client: XplanClient) -> Result<()> {
                     .as_object()
                     .map(|o| {
                         o.keys()
-                            .map(|k| if required.contains(&k.as_str()) { k.clone() } else { format!("{k}?") })
+                            .map(|k| {
+                                if required.contains(&k.as_str()) {
+                                    k.clone()
+                                } else {
+                                    format!("{k}?")
+                                }
+                            })
                             .collect()
                     })
                     .unwrap_or_default();

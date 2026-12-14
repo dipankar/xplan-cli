@@ -302,7 +302,10 @@ mod tests {
 
         let s = Settings::load_from(
             Some(&path),
-            env(&[("XPLAN_OUTPUT_DEFAULT_FORMAT", "minimal"), ("XPLAN_UNKNOWN_THING", "x")]),
+            env(&[
+                ("XPLAN_OUTPUT_DEFAULT_FORMAT", "minimal"),
+                ("XPLAN_UNKNOWN_THING", "x"),
+            ]),
         )
         .unwrap();
         assert_eq!(s.api.timeout_seconds, 99);

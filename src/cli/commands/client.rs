@@ -117,7 +117,12 @@ pub async fn execute(args: ClientArgs, client: &XplanClient, format: OutputForma
     let out = Outputter::new(format);
 
     match args.command {
-        ClientCommand::List { status, adviser, include_archived, limit } => {
+        ClientCommand::List {
+            status,
+            adviser,
+            include_archived,
+            limit,
+        } => {
             let mut filter = ClientFilter::new();
 
             if let Some(s) = status {
@@ -144,14 +149,17 @@ pub async fn execute(args: ClientArgs, client: &XplanClient, format: OutputForma
             for inc in include {
                 match inc.to_lowercase().as_str() {
                     "portfolio" | "portfolios" => {
-                        value["portfolios"] = serde_json::to_value(client.portfolios().list_for_client(&id).await?)?;
+                        value["portfolios"] =
+                            serde_json::to_value(client.portfolios().list_for_client(&id).await?)?;
                     }
                     "insurance" => {
-                        value["insurance"] = serde_json::to_value(client.insurance().list_for_client(&id).await?)?;
+                        value["insurance"] =
+                            serde_json::to_value(client.insurance().list_for_client(&id).await?)?;
                     }
                     "super" | "superannuation" => {
-                        value["superannuation"] =
-                            serde_json::to_value(client.superannuation().list_for_client(&id).await?)?;
+                        value["superannuation"] = serde_json::to_value(
+                            client.superannuation().list_for_client(&id).await?,
+                        )?;
                     }
                     "risk" => {
                         value["risk_profile"] = match client.risk_profiles().get(&id).await {
@@ -159,9 +167,12 @@ pub async fn execute(args: ClientArgs, client: &XplanClient, format: OutputForma
                             Err(_) => serde_json::Value::Null,
                         };
                     }
-                    other => return Err(usage(format!(
-                        "Unknown include '{}' (expected portfolio, insurance, super or risk)", other
-                    ))),
+                    other => {
+                        return Err(usage(format!(
+                            "Unknown include '{}' (expected portfolio, insurance, super or risk)",
+                            other
+                        )))
+                    }
                 }
             }
             if matches!(format, OutputFormat::Json) {
@@ -199,22 +210,37 @@ pub async fn execute(args: ClientArgs, client: &XplanClient, format: OutputForma
                             out.output(&profile)?;
                         }
                     }
-                    other => return Err(usage(format!(
-                        "Unknown include '{}' (expected portfolio, insurance, super or risk)", other
-                    ))),
+                    other => {
+                        return Err(usage(format!(
+                            "Unknown include '{}' (expected portfolio, insurance, super or risk)",
+                            other
+                        )))
+                    }
                 }
             }
         }
 
-        ClientCommand::Search { query, fields: _, limit } => {
+        ClientCommand::Search {
+            query,
+            fields: _,
+            limit,
+        } => {
             let filter = ClientFilter::new().with_query(&query);
             let results = client.clients().search(filter).await?;
             let limited: Vec<_> = results.into_iter().take(limit as usize).collect();
             out.output_list(&limited)?;
         }
 
-        ClientCommand::Create { first_name, last_name, email, phone, dob, adviser } => {
-            let dob_parsed = dob.and_then(|d| chrono::NaiveDate::parse_from_str(&d, "%Y-%m-%d").ok());
+        ClientCommand::Create {
+            first_name,
+            last_name,
+            email,
+            phone,
+            dob,
+            adviser,
+        } => {
+            let dob_parsed =
+                dob.and_then(|d| chrono::NaiveDate::parse_from_str(&d, "%Y-%m-%d").ok());
 
             let request = CreateClientRequest {
                 first_name,
@@ -230,7 +256,14 @@ pub async fn execute(args: ClientArgs, client: &XplanClient, format: OutputForma
             out.output(&created)?;
         }
 
-        ClientCommand::Update { id, first_name, last_name, email, phone, status } => {
+        ClientCommand::Update {
+            id,
+            first_name,
+            last_name,
+            email,
+            phone,
+            status,
+        } => {
             let status_parsed = status.as_deref().map(parse_status).transpose()?;
 
             let request = UpdateClientRequest {

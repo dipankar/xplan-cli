@@ -63,7 +63,11 @@ fn classify_api(e: &ApiError) -> Classified {
         ApiError::Serialization(_) => ("invalid_response", EXIT_GENERAL, None),
         ApiError::Mock(_) => ("unsupported_in_mock_mode", EXIT_GENERAL, None),
     };
-    Classified { code, exit_code, hint }
+    Classified {
+        code,
+        exit_code,
+        hint,
+    }
 }
 
 /// Classify an error by walking its cause chain.
@@ -73,22 +77,40 @@ pub fn classify(err: &anyhow::Error) -> Classified {
             return classify_api(api);
         }
         if cause.downcast_ref::<UsageError>().is_some() {
-            return Classified { code: "usage_error", exit_code: EXIT_USAGE, hint: Some("See 'xplan --help'") };
+            return Classified {
+                code: "usage_error",
+                exit_code: EXIT_USAGE,
+                hint: Some("See 'xplan --help'"),
+            };
         }
         if let Some(cfg) = cause.downcast_ref::<ConfigError>() {
             let hint = match cfg {
-                ConfigError::Keyring(_) => Some("Is the OS keyring (Secret Service / Keychain) available?"),
+                ConfigError::Keyring(_) => {
+                    Some("Is the OS keyring (Secret Service / Keychain) available?")
+                }
                 _ => Some("Check 'xplan config show' and 'xplan config path'"),
             };
-            return Classified { code: "config_error", exit_code: EXIT_AUTH, hint };
+            return Classified {
+                code: "config_error",
+                exit_code: EXIT_AUTH,
+                hint,
+            };
         }
         if let Some(req) = cause.downcast_ref::<reqwest::Error>() {
             if !req.is_decode() {
-                return Classified { code: "network_error", exit_code: EXIT_NETWORK, hint: None };
+                return Classified {
+                    code: "network_error",
+                    exit_code: EXIT_NETWORK,
+                    hint: None,
+                };
             }
         }
     }
-    Classified { code: "error", exit_code: EXIT_GENERAL, hint: None }
+    Classified {
+        code: "error",
+        exit_code: EXIT_GENERAL,
+        hint: None,
+    }
 }
 
 /// Render an error for stderr. JSON formats get a single JSON object.
@@ -120,8 +142,16 @@ mod tests {
             (ApiError::AuthRequired, EXIT_AUTH, "auth_required"),
             (ApiError::NotFound("x".into()), EXIT_NOT_FOUND, "not_found"),
             (ApiError::RateLimited(3), EXIT_RATE_LIMITED, "rate_limited"),
-            (ApiError::Server("boom".into()), EXIT_GENERAL, "server_error"),
-            (ApiError::Validation("bad".into()), EXIT_GENERAL, "validation_error"),
+            (
+                ApiError::Server("boom".into()),
+                EXIT_GENERAL,
+                "server_error",
+            ),
+            (
+                ApiError::Validation("bad".into()),
+                EXIT_GENERAL,
+                "validation_error",
+            ),
         ];
         for (e, code, name) in cases {
             let c = classify(&anyhow::Error::from(e));

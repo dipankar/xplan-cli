@@ -171,8 +171,14 @@ mod tests {
         s.output.default_format = "json".into();
         assert!(matches!(resolve_format(None, &s), OutputFormat::Json));
         s.output.pretty = false;
-        assert!(matches!(resolve_format(None, &s), OutputFormat::JsonCompact));
-        assert!(matches!(resolve_format(Some(OutputFormat::Csv), &s), OutputFormat::Csv));
+        assert!(matches!(
+            resolve_format(None, &s),
+            OutputFormat::JsonCompact
+        ));
+        assert!(matches!(
+            resolve_format(Some(OutputFormat::Csv), &s),
+            OutputFormat::Csv
+        ));
         s.output.default_format = "bogus".into();
         assert!(matches!(resolve_format(None, &s), OutputFormat::Table));
     }

@@ -1,8 +1,8 @@
 //! MCP tool definitions
 
-use std::sync::Arc;
 use anyhow::Result;
 use serde_json::json;
+use std::sync::Arc;
 use tokio::sync::RwLock;
 
 use crate::api::models::*;
@@ -170,7 +170,11 @@ impl XplanTools {
     }
 
     /// Call a tool by name
-    pub async fn call_tool(&self, name: &str, args: serde_json::Value) -> Result<serde_json::Value> {
+    pub async fn call_tool(
+        &self,
+        name: &str,
+        args: serde_json::Value,
+    ) -> Result<serde_json::Value> {
         let client = self.client.read().await;
 
         match name {
@@ -189,8 +193,13 @@ impl XplanTools {
         }
     }
 
-    async fn search_clients(&self, client: &XplanClient, args: serde_json::Value) -> Result<serde_json::Value> {
-        let query = args.get("query")
+    async fn search_clients(
+        &self,
+        client: &XplanClient,
+        args: serde_json::Value,
+    ) -> Result<serde_json::Value> {
+        let query = args
+            .get("query")
             .and_then(|q| q.as_str())
             .ok_or_else(|| anyhow::anyhow!("Missing query"))?;
 
@@ -206,9 +215,7 @@ impl XplanTools {
             };
         }
 
-        let limit = args.get("limit")
-            .and_then(|l| l.as_u64())
-            .unwrap_or(20) as usize;
+        let limit = args.get("limit").and_then(|l| l.as_u64()).unwrap_or(20) as usize;
 
         let results = client.clients().search(filter).await?;
         let limited: Vec<_> = results.into_iter().take(limit).collect();
@@ -221,14 +228,20 @@ impl XplanTools {
         }))
     }
 
-    async fn get_client_details(&self, client: &XplanClient, args: serde_json::Value) -> Result<serde_json::Value> {
-        let client_id = args.get("client_id")
+    async fn get_client_details(
+        &self,
+        client: &XplanClient,
+        args: serde_json::Value,
+    ) -> Result<serde_json::Value> {
+        let client_id = args
+            .get("client_id")
             .and_then(|c| c.as_str())
             .ok_or_else(|| anyhow::anyhow!("Missing client_id"))?;
 
         let client_data = client.clients().get(client_id).await?;
 
-        let include = args.get("include")
+        let include = args
+            .get("include")
             .and_then(|i| i.as_array())
             .map(|a| a.iter().filter_map(|v| v.as_str()).collect::<Vec<_>>())
             .unwrap_or_default();
@@ -266,14 +279,20 @@ impl XplanTools {
         }))
     }
 
-    async fn get_portfolio_summary(&self, client: &XplanClient, args: serde_json::Value) -> Result<serde_json::Value> {
-        let client_id = args.get("client_id")
+    async fn get_portfolio_summary(
+        &self,
+        client: &XplanClient,
+        args: serde_json::Value,
+    ) -> Result<serde_json::Value> {
+        let client_id = args
+            .get("client_id")
             .and_then(|c| c.as_str())
             .ok_or_else(|| anyhow::anyhow!("Missing client_id"))?;
 
         let portfolios = client.portfolios().list_for_client(client_id).await?;
 
-        let include_transactions = args.get("include_transactions")
+        let include_transactions = args
+            .get("include_transactions")
             .and_then(|i| i.as_bool())
             .unwrap_or(false);
 
@@ -285,7 +304,10 @@ impl XplanTools {
         if include_transactions && !portfolios.is_empty() {
             let mut all_transactions = Vec::new();
             for p in &portfolios {
-                let txns = client.portfolios().transactions(&p.id, None, None, None).await?;
+                let txns = client
+                    .portfolios()
+                    .transactions(&p.id, None, None, None)
+                    .await?;
                 all_transactions.extend(txns);
             }
             result["recent_transactions"] = serde_json::to_value(&all_transactions)?;
@@ -299,8 +321,13 @@ impl XplanTools {
         }))
     }
 
-    async fn get_insurance_coverage(&self, client: &XplanClient, args: serde_json::Value) -> Result<serde_json::Value> {
-        let client_id = args.get("client_id")
+    async fn get_insurance_coverage(
+        &self,
+        client: &XplanClient,
+        args: serde_json::Value,
+    ) -> Result<serde_json::Value> {
+        let client_id = args
+            .get("client_id")
             .and_then(|c| c.as_str())
             .ok_or_else(|| anyhow::anyhow!("Missing client_id"))?;
 
@@ -314,13 +341,21 @@ impl XplanTools {
         }))
     }
 
-    async fn get_superannuation_balance(&self, client: &XplanClient, args: serde_json::Value) -> Result<serde_json::Value> {
-        let client_id = args.get("client_id")
+    async fn get_superannuation_balance(
+        &self,
+        client: &XplanClient,
+        args: serde_json::Value,
+    ) -> Result<serde_json::Value> {
+        let client_id = args
+            .get("client_id")
             .and_then(|c| c.as_str())
             .ok_or_else(|| anyhow::anyhow!("Missing client_id"))?;
 
         let funds = client.superannuation().list_for_client(client_id).await?;
-        let caps = client.superannuation().contribution_caps(client_id, None).await?;
+        let caps = client
+            .superannuation()
+            .contribution_caps(client_id, None)
+            .await?;
 
         let total_balance: f64 = funds.iter().map(|f| f.balance.amount).sum();
 
@@ -336,8 +371,13 @@ impl XplanTools {
         }))
     }
 
-    async fn get_risk_profile(&self, client: &XplanClient, args: serde_json::Value) -> Result<serde_json::Value> {
-        let client_id = args.get("client_id")
+    async fn get_risk_profile(
+        &self,
+        client: &XplanClient,
+        args: serde_json::Value,
+    ) -> Result<serde_json::Value> {
+        let client_id = args
+            .get("client_id")
             .and_then(|c| c.as_str())
             .ok_or_else(|| anyhow::anyhow!("Missing client_id"))?;
 
@@ -361,11 +401,13 @@ impl XplanTools {
     async fn update_risk_profile(&self, args: serde_json::Value) -> Result<serde_json::Value> {
         let client = self.client.read().await;
 
-        let client_id = args.get("client_id")
+        let client_id = args
+            .get("client_id")
             .and_then(|c| c.as_str())
             .ok_or_else(|| anyhow::anyhow!("Missing client_id"))?;
 
-        let profile_str = args.get("profile")
+        let profile_str = args
+            .get("profile")
             .and_then(|p| p.as_str())
             .ok_or_else(|| anyhow::anyhow!("Missing profile"))?;
 
@@ -391,8 +433,13 @@ impl XplanTools {
         }))
     }
 
-    async fn list_documents(&self, client: &XplanClient, args: serde_json::Value) -> Result<serde_json::Value> {
-        let client_id = args.get("client_id")
+    async fn list_documents(
+        &self,
+        client: &XplanClient,
+        args: serde_json::Value,
+    ) -> Result<serde_json::Value> {
+        let client_id = args
+            .get("client_id")
             .and_then(|c| c.as_str())
             .ok_or_else(|| anyhow::anyhow!("Missing client_id"))?;
 

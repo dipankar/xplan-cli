@@ -53,7 +53,7 @@ pub async fn generate(
     pdf.add_paragraph(
         "This valuation is based on the most recent available pricing data. \
          Past performance is not indicative of future performance. \
-         The value of investments may rise or fall."
+         The value of investments may rise or fall.",
     );
 
     Ok(())

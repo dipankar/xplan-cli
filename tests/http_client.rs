@@ -28,7 +28,13 @@ fn fast_retry(max_retries: u32) -> RetryPolicy {
 }
 
 fn client(server: &MockServer, retry: RetryPolicy) -> XplanClient {
-    XplanClient::with_credentials(&server.uri(), api_key_creds(), Duration::from_secs(5), retry).unwrap()
+    XplanClient::with_credentials(
+        &server.uri(),
+        api_key_creds(),
+        Duration::from_secs(5),
+        retry,
+    )
+    .unwrap()
 }
 
 fn summary(id: &str) -> serde_json::Value {
@@ -43,13 +49,19 @@ async fn list_sends_auth_headers_and_pagination() {
         .and(header("X-App-ID", "app-id"))
         .and(header("X-App-Secret", "app-secret"))
         .and(query_param("limit", "2"))
-        .respond_with(ResponseTemplate::new(200).set_body_json(json!([summary("C1"), summary("C2")])))
+        .respond_with(
+            ResponseTemplate::new(200).set_body_json(json!([summary("C1"), summary("C2")])),
+        )
         .expect(1)
         .mount(&server)
         .await;
 
     let c = client(&server, RetryPolicy::none());
-    let clients = c.clients().list(Some(Pagination::new().with_limit(2))).await.unwrap();
+    let clients = c
+        .clients()
+        .list(Some(Pagination::new().with_limit(2)))
+        .await
+        .unwrap();
     assert_eq!(clients.len(), 2);
     assert_eq!(clients[0].id, "C1");
 }
@@ -65,11 +77,26 @@ async fn status_codes_map_to_error_variants() {
             .await;
     }
     let c = client(&server, RetryPolicy::none());
-    assert!(matches!(c.clients().get("a").await, Err(ApiError::AuthRequired)));
-    assert!(matches!(c.clients().get("b").await, Err(ApiError::AccessDenied(_))));
-    assert!(matches!(c.clients().get("c").await, Err(ApiError::NotFound(_))));
-    assert!(matches!(c.clients().get("d").await, Err(ApiError::Validation(_))));
-    assert!(matches!(c.clients().get("e").await, Err(ApiError::Server(_))));
+    assert!(matches!(
+        c.clients().get("a").await,
+        Err(ApiError::AuthRequired)
+    ));
+    assert!(matches!(
+        c.clients().get("b").await,
+        Err(ApiError::AccessDenied(_))
+    ));
+    assert!(matches!(
+        c.clients().get("c").await,
+        Err(ApiError::NotFound(_))
+    ));
+    assert!(matches!(
+        c.clients().get("d").await,
+        Err(ApiError::Validation(_))
+    ));
+    assert!(matches!(
+        c.clients().get("e").await,
+        Err(ApiError::Server(_))
+    ));
 }
 
 #[tokio::test]
@@ -130,7 +157,10 @@ async fn post_is_not_retried() {
         date_of_birth: None,
         adviser_id: None,
     };
-    assert!(matches!(c.clients().create(req).await, Err(ApiError::Server(_))));
+    assert!(matches!(
+        c.clients().create(req).await,
+        Err(ApiError::Server(_))
+    ));
 }
 
 #[tokio::test]
@@ -147,18 +177,29 @@ async fn connection_refused_is_network_error() {
         fast_retry(1),
     )
     .unwrap();
-    assert!(matches!(c.clients().list(None).await, Err(ApiError::Network(_))));
+    assert!(matches!(
+        c.clients().list(None).await,
+        Err(ApiError::Network(_))
+    ));
 }
 
 #[tokio::test]
 async fn missing_credentials_fail_before_request() {
     let server = MockServer::start().await;
-    let c = XplanClient::with_credentials(&server.uri(), Credentials::default(), Duration::from_secs(2), RetryPolicy::none())
-        .unwrap();
+    let c = XplanClient::with_credentials(
+        &server.uri(),
+        Credentials::default(),
+        Duration::from_secs(2),
+        RetryPolicy::none(),
+    )
+    .unwrap();
     // AuthMethod::None sends no auth headers; a 401 from the API maps to AuthRequired.
     Mock::given(method("GET"))
         .respond_with(ResponseTemplate::new(401))
         .mount(&server)
         .await;
-    assert!(matches!(c.clients().get("x").await, Err(ApiError::AuthRequired)));
+    assert!(matches!(
+        c.clients().get("x").await,
+        Err(ApiError::AuthRequired)
+    ));
 }

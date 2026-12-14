@@ -1,7 +1,7 @@
 //! MCP (Model Context Protocol) server module
 
+mod resources;
 mod server;
 mod tools;
-mod resources;
 
 pub use server::McpServer;

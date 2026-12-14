@@ -54,7 +54,11 @@ fn default_format_comes_from_env_and_pretty_false_compacts() {
         .get_output()
         .clone();
     let text = String::from_utf8(out.stdout).unwrap();
-    assert_eq!(text.trim().lines().count(), 1, "expected compact JSON, got: {text}");
+    assert_eq!(
+        text.trim().lines().count(),
+        1,
+        "expected compact JSON, got: {text}"
+    );
     let v: Value = serde_json::from_str(&text).unwrap();
     assert_eq!(v["id"], "C001");
 }
@@ -63,7 +67,16 @@ fn default_format_comes_from_env_and_pretty_false_compacts() {
 fn client_get_with_include_is_single_json_document() {
     let home = tempfile::tempdir().unwrap();
     let out = xplan(&home)
-        .args(["--mock", "-f", "json", "client", "get", "C001", "--include", "portfolio,insurance"])
+        .args([
+            "--mock",
+            "-f",
+            "json",
+            "client",
+            "get",
+            "C001",
+            "--include",
+            "portfolio,insurance",
+        ])
         .assert()
         .success()
         .get_output()
@@ -112,7 +125,10 @@ fn bad_config_env_is_config_error_exit_3() {
 #[test]
 fn config_set_get_and_file_permissions() {
     let home = tempfile::tempdir().unwrap();
-    xplan(&home).args(["config", "set", "api.use_uat", "true"]).assert().success();
+    xplan(&home)
+        .args(["config", "set", "api.use_uat", "true"])
+        .assert()
+        .success();
     xplan(&home)
         .args(["config", "get", "api.use_uat"])
         .assert()
@@ -122,7 +138,10 @@ fn config_set_get_and_file_permissions() {
         .args(["config", "set", "output.default_format", "yaml"])
         .assert()
         .code(2);
-    xplan(&home).args(["config", "set", "no.such_key", "1"]).assert().code(2);
+    xplan(&home)
+        .args(["config", "set", "no.such_key", "1"])
+        .assert()
+        .code(2);
 
     #[cfg(unix)]
     {
@@ -138,7 +157,10 @@ fn config_set_get_and_file_permissions() {
 #[test]
 fn mock_enabled_in_config_is_honoured() {
     let home = tempfile::tempdir().unwrap();
-    xplan(&home).args(["config", "set", "mock.enabled", "true"]).assert().success();
+    xplan(&home)
+        .args(["config", "set", "mock.enabled", "true"])
+        .assert()
+        .success();
     xplan(&home)
         .args(["--format", "minimal", "client", "list"])
         .assert()
@@ -150,11 +172,16 @@ fn mock_enabled_in_config_is_honoured() {
 fn mcp_stdio_stdout_contains_only_json_rpc() {
     let home = tempfile::tempdir().unwrap();
     let input = concat!(
-        r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}"#, "\n",
-        r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#, "\n",
-        r#"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#, "\n",
-        r#"{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"get_client_details","arguments":{"client_id":"NOPE"}}}"#, "\n",
-        r#"{"jsonrpc":"2.0","id":4,"method":"no/such"}"#, "\n",
+        r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}"#,
+        "\n",
+        r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#,
+        "\n",
+        r#"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#,
+        "\n",
+        r#"{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"get_client_details","arguments":{"client_id":"NOPE"}}}"#,
+        "\n",
+        r#"{"jsonrpc":"2.0","id":4,"method":"no/such"}"#,
+        "\n",
     );
     let out = xplan(&home)
         .env("RUST_LOG", "debug")

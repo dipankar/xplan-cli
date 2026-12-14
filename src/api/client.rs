@@ -56,7 +56,10 @@ impl Default for RetryPolicy {
 impl RetryPolicy {
     /// No retries (useful in tests)
     pub fn none() -> Self {
-        Self { max_retries: 0, ..Self::default() }
+        Self {
+            max_retries: 0,
+            ..Self::default()
+        }
     }
 
     /// Backoff for the given retry attempt (0-based): base * 2^attempt plus up to 50% jitter.
@@ -77,7 +80,14 @@ fn is_retryable_status(status: reqwest::StatusCode) -> bool {
 
 fn is_idempotent(method: &reqwest::Method) -> bool {
     use reqwest::Method;
-    [Method::GET, Method::HEAD, Method::PUT, Method::DELETE, Method::OPTIONS].contains(method)
+    [
+        Method::GET,
+        Method::HEAD,
+        Method::PUT,
+        Method::DELETE,
+        Method::OPTIONS,
+    ]
+    .contains(method)
 }
 
 /// Parse a `Retry-After` header given in seconds.

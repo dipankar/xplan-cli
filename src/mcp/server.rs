@@ -1,13 +1,13 @@
 //! MCP server implementation
 
-use std::sync::Arc;
 use anyhow::Result;
+use std::sync::Arc;
 use tokio::sync::RwLock;
 
 use crate::api::XplanClient;
 
-use super::tools::XplanTools;
 use super::resources::XplanResources;
+use super::tools::XplanTools;
 
 /// MCP Server for Xplan
 pub struct McpServer {
@@ -58,7 +58,9 @@ impl McpServer {
                 Ok(request) => {
                     // JSON-RPC notifications (no "id") never get a response.
                     if let Some(response) = self.handle_message(request).await {
-                        stdout.write_all(serde_json::to_string(&response)?.as_bytes()).await?;
+                        stdout
+                            .write_all(serde_json::to_string(&response)?.as_bytes())
+                            .await?;
                         stdout.write_all(b"\n").await?;
                         stdout.flush().await?;
                     }
@@ -72,7 +74,9 @@ impl McpServer {
                             "message": format!("Parse error: {}", e)
                         }
                     });
-                    stdout.write_all(serde_json::to_string(&error_response)?.as_bytes()).await?;
+                    stdout
+                        .write_all(serde_json::to_string(&error_response)?.as_bytes())
+                        .await?;
                     stdout.write_all(b"\n").await?;
                     stdout.flush().await?;
                 }
@@ -105,7 +109,10 @@ impl McpServer {
     async fn handle_request(&self, request: serde_json::Value) -> serde_json::Value {
         let id = request.get("id").cloned();
         let method = request.get("method").and_then(|m| m.as_str()).unwrap_or("");
-        let params = request.get("params").cloned().unwrap_or(serde_json::json!({}));
+        let params = request
+            .get("params")
+            .cloned()
+            .unwrap_or(serde_json::json!({}));
 
         let result = match method {
             "ping" => Ok(serde_json::json!({})),
@@ -173,11 +180,13 @@ impl McpServer {
     }
 
     async fn handle_tools_call(&self, params: serde_json::Value) -> Result<serde_json::Value> {
-        let name = params.get("name")
+        let name = params
+            .get("name")
             .and_then(|n| n.as_str())
             .ok_or_else(|| anyhow::anyhow!("Missing tool name"))?;
 
-        let arguments = params.get("arguments")
+        let arguments = params
+            .get("arguments")
             .cloned()
             .unwrap_or(serde_json::json!({}));
 
@@ -198,7 +207,8 @@ impl McpServer {
     }
 
     async fn handle_resources_read(&self, params: serde_json::Value) -> Result<serde_json::Value> {
-        let uri = params.get("uri")
+        let uri = params
+            .get("uri")
             .and_then(|u| u.as_str())
             .ok_or_else(|| anyhow::anyhow!("Missing resource URI"))?;
 

@@ -71,7 +71,11 @@ pub enum PortfolioCommand {
     },
 }
 
-pub async fn execute(args: PortfolioArgs, client: &XplanClient, format: OutputFormat) -> Result<()> {
+pub async fn execute(
+    args: PortfolioArgs,
+    client: &XplanClient,
+    format: OutputFormat,
+) -> Result<()> {
     let out = Outputter::new(format);
 
     match args.command {
@@ -93,7 +97,10 @@ pub async fn execute(args: PortfolioArgs, client: &XplanClient, format: OutputFo
                     }
                     "transactions" => {
                         println!("\nRecent Transactions:");
-                        let txns = client.portfolios().transactions(&id, None, None, None).await?;
+                        let txns = client
+                            .portfolios()
+                            .transactions(&id, None, None, None)
+                            .await?;
                         // Print as JSON for now
                         println!("{}", serde_json::to_string_pretty(&txns)?);
                     }
@@ -108,12 +115,20 @@ pub async fn execute(args: PortfolioArgs, client: &XplanClient, format: OutputFo
             out.output_list(&holdings)?;
         }
 
-        PortfolioCommand::Transactions { id, start, end, limit } => {
+        PortfolioCommand::Transactions {
+            id,
+            start,
+            end,
+            limit,
+        } => {
             let start_date = start.and_then(|d| NaiveDate::parse_from_str(&d, "%Y-%m-%d").ok());
             let end_date = end.and_then(|d| NaiveDate::parse_from_str(&d, "%Y-%m-%d").ok());
 
             let pagination = Some(crate::api::Pagination::new().with_limit(limit));
-            let transactions = client.portfolios().transactions(&id, start_date, end_date, pagination).await?;
+            let transactions = client
+                .portfolios()
+                .transactions(&id, start_date, end_date, pagination)
+                .await?;
 
             // Output as JSON for transactions
             println!("{}", serde_json::to_string_pretty(&transactions)?);

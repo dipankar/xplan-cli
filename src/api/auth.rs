@@ -1,10 +1,10 @@
 //! Authentication handling for Xplan API
 
-use reqwest::RequestBuilder;
 use base64::Engine;
+use reqwest::RequestBuilder;
 
-use crate::config::{AuthMethod, Credentials};
 use super::ApiError;
+use crate::config::{AuthMethod, Credentials};
 
 /// Authentication handler
 pub struct AuthHandler {
@@ -93,7 +93,7 @@ impl AuthHandler {
 
     /// Generate TOTP code if 2FA is configured
     pub fn generate_totp(&self) -> Option<String> {
-        use totp_rs::{Algorithm, TOTP, Secret};
+        use totp_rs::{Algorithm, Secret, TOTP};
 
         self.credentials.totp_secret.as_ref().and_then(|secret| {
             // Try to parse as base32 secret first
@@ -108,9 +108,10 @@ impl AuthHandler {
                 1,
                 30,
                 secret_bytes,
-                None,  // issuer
-                "xplan".to_string(),  // account name
-            ).ok()?;
+                None,                // issuer
+                "xplan".to_string(), // account name
+            )
+            .ok()?;
 
             Some(totp.generate_current().ok()?)
         })

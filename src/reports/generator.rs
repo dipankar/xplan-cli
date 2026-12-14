@@ -1,12 +1,12 @@
 //! Report generator
 
-use std::path::{Path, PathBuf};
 use anyhow::Result;
 use chrono::Local;
+use std::path::{Path, PathBuf};
 
-use crate::api::XplanClient;
 use super::pdf::PdfGenerator;
 use super::templates;
+use crate::api::XplanClient;
 
 /// Report types
 #[derive(Debug, Clone)]
@@ -15,19 +15,13 @@ pub enum ReportType {
     ClientSummary,
 
     /// Portfolio valuation report
-    PortfolioValuation {
-        as_of_date: Option<String>,
-    },
+    PortfolioValuation { as_of_date: Option<String> },
 
     /// Fee disclosure statement
-    FeeDisclosure {
-        period: String,
-    },
+    FeeDisclosure { period: String },
 
     /// Statement of Advice
-    StatementOfAdvice {
-        adviser_name: Option<String>,
-    },
+    StatementOfAdvice { adviser_name: Option<String> },
 }
 
 /// Report output formats
@@ -64,20 +58,28 @@ impl<'a> ReportGenerator<'a> {
 
         match format {
             ReportFormat::Pdf => {
-                self.generate_pdf(&report_type, client_id, &client_data, &output_path).await?;
+                self.generate_pdf(&report_type, client_id, &client_data, &output_path)
+                    .await?;
             }
             ReportFormat::Csv => {
-                self.generate_csv(&report_type, client_id, &client_data, &output_path).await?;
+                self.generate_csv(&report_type, client_id, &client_data, &output_path)
+                    .await?;
             }
             ReportFormat::Json => {
-                self.generate_json(&report_type, client_id, &client_data, &output_path).await?;
+                self.generate_json(&report_type, client_id, &client_data, &output_path)
+                    .await?;
             }
         }
 
         Ok(output_path)
     }
 
-    fn generate_filename(&self, report_type: &ReportType, client_id: &str, format: ReportFormat) -> String {
+    fn generate_filename(
+        &self,
+        report_type: &ReportType,
+        client_id: &str,
+        format: ReportFormat,
+    ) -> String {
         let type_name = match report_type {
             ReportType::ClientSummary => "client_summary",
             ReportType::PortfolioValuation { .. } => "portfolio_valuation",
@@ -111,13 +113,25 @@ impl<'a> ReportGenerator<'a> {
             }
             ReportType::PortfolioValuation { as_of_date } => {
                 let portfolios = self.client.portfolios().list_for_client(client_id).await?;
-                templates::portfolio_valuation::generate(&mut pdf, client_data, &portfolios, as_of_date.as_deref()).await?;
+                templates::portfolio_valuation::generate(
+                    &mut pdf,
+                    client_data,
+                    &portfolios,
+                    as_of_date.as_deref(),
+                )
+                .await?;
             }
             ReportType::FeeDisclosure { period } => {
                 templates::fee_disclosure::generate(&mut pdf, client_data, period).await?;
             }
             ReportType::StatementOfAdvice { adviser_name } => {
-                templates::soa::generate(&mut pdf, client_data, adviser_name.as_deref(), self.client).await?;
+                templates::soa::generate(
+                    &mut pdf,
+                    client_data,
+                    adviser_name.as_deref(),
+                    self.client,
+                )
+                .await?;
             }
         }
 
@@ -148,7 +162,12 @@ impl<'a> ReportGenerator<'a> {
                 let portfolios = self.client.portfolios().list_for_client(client_id).await?;
                 wtr.write_record(&["Portfolio ID", "Name", "Type", "Value"])?;
                 for p in portfolios {
-                    wtr.write_record(&[&p.id, &p.name, &p.portfolio_type.to_string(), &p.total_value.to_string()])?;
+                    wtr.write_record(&[
+                        &p.id,
+                        &p.name,
+                        &p.portfolio_type.to_string(),
+                        &p.total_value.to_string(),
+                    ])?;
                 }
             }
             ReportType::FeeDisclosure { .. } => {
