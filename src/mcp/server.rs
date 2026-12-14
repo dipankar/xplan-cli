@@ -98,6 +98,7 @@ impl McpServer {
 
     /// Handle one incoming JSON-RPC message. Returns `None` for notifications.
     pub async fn handle_message(&self, request: serde_json::Value) -> Option<serde_json::Value> {
+        // Notifications such as `notifications/initialized` (no "id") need no reply.
         request.get("id")?;
         Some(self.handle_request(request).await)
     }
