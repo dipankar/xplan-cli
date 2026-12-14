@@ -140,7 +140,7 @@ xplan document list --client CLI001
 xplan document list --client CLI001 --type soa
 
 # Upload a document
-xplan document upload --client-id CLI001 --file ./document.pdf --type soa --name "SOA 2024"
+xplan document upload CLI001 --file ./document.pdf --type soa --name "SOA 2024"
 
 # Download a document
 xplan document download DOC001 --output ./downloads/
@@ -175,14 +175,10 @@ For testing without API access:
 ```bash
 # Single command
 xplan --mock client list
+xplan --mock portfolio list --client C001
 
-# Set for session
-export XPLAN_MOCK=true
-xplan client list
-xplan portfolio list --client CLI001
-
-# Or configure permanently
-xplan config set mock.enabled true
+# Shorthand for a session
+alias xplan='xplan --mock'
 ```
 
 ## Scripting Examples

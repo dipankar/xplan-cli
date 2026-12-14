@@ -70,23 +70,6 @@ Close and reopen Claude Desktop for changes to take effect.
 }
 ```
 
-### With Environment Variables
-
-```json
-{
-  "mcpServers": {
-    "xplan": {
-      "command": "xplan",
-      "args": ["mcp", "serve", "--transport", "stdio"],
-      "env": {
-        "XPLAN_API_BASE_URL": "https://api.iressopen.com.au",
-        "XPLAN_OUTPUT_DEFAULT_FORMAT": "json"
-      }
-    }
-  }
-}
-```
-
 ### With Full Path
 
 If xplan is not in your PATH:
@@ -95,19 +78,7 @@ If xplan is not in your PATH:
 {
   "mcpServers": {
     "xplan": {
-      "command": "/usr/local/bin/xplan",
-      "args": ["mcp", "serve", "--transport", "stdio"]
-    }
-  }
-}
-```
-
-**macOS (Homebrew):**
-```json
-{
-  "mcpServers": {
-    "xplan": {
-      "command": "/opt/homebrew/bin/xplan",
+      "command": "/Users/you/.cargo/bin/xplan",
       "args": ["mcp", "serve", "--transport", "stdio"]
     }
   }
@@ -135,10 +106,7 @@ For testing without real API access:
   "mcpServers": {
     "xplan": {
       "command": "xplan",
-      "args": ["mcp", "serve", "--transport", "stdio"],
-      "env": {
-        "XPLAN_MOCK": "true"
-      }
+      "args": ["--mock", "mcp", "serve", "--transport", "stdio"]
     }
   }
 }
@@ -146,18 +114,10 @@ For testing without real API access:
 
 ### UAT Environment
 
-```json
-{
-  "mcpServers": {
-    "xplan": {
-      "command": "xplan",
-      "args": ["mcp", "serve", "--transport", "stdio"],
-      "env": {
-        "XPLAN_API_USE_UAT": "true"
-      }
-    }
-  }
-}
+Switch the CLI to UAT before starting Claude Desktop:
+
+```bash
+xplan config set api.use_uat true
 ```
 
 ## Usage Examples
@@ -209,12 +169,6 @@ Once configured, you can ask Claude questions about Xplan data:
 > "List all documents for client CLI001"
 
 > "Show me the SOAs for CLI002"
-
-### Report Generation
-
-> "Generate a client summary report for CLI001"
-
-> "Create a portfolio valuation for CLI002"
 
 ## Troubleshooting
 
@@ -298,11 +252,9 @@ You can configure multiple MCP servers:
 
 1. **Don't commit credentials** - Authentication is handled by xplan-cli's keyring storage
 
-2. **Use mock mode for demos** - Prevent accidental data modifications:
+2. **Use mock mode for demos** - Prevent accidental data modifications by adding `"--mock"` as the first entry in `args`:
    ```json
-   "env": {
-     "XPLAN_MOCK": "true"
-   }
+   "args": ["--mock", "mcp", "serve", "--transport", "stdio"]
    ```
 
 3. **Logout when done** - Clear credentials on shared machines:

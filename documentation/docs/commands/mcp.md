@@ -24,9 +24,9 @@ xplan mcp serve [OPTIONS]
 
 | Option | Description | Default |
 |--------|-------------|---------|
-| `--transport <TYPE>` | Transport type: stdio, http | stdio |
-| `--port <PORT>` | HTTP server port | 3000 |
-| `--host <HOST>` | HTTP server host | 127.0.0.1 |
+| `--transport <TYPE>` | Transport type: `stdio` (`http` is accepted but not implemented yet) | stdio |
+| `--port <PORT>` | Reserved for the future HTTP transport | 3000 |
+| `--host <HOST>` | Reserved for the future HTTP transport | 127.0.0.1 |
 
 **Examples:**
 
@@ -36,13 +36,10 @@ xplan mcp serve
 
 # Explicitly specify stdio
 xplan mcp serve --transport stdio
-
-# Start HTTP server
-xplan mcp serve --transport http --port 8080
-
-# HTTP on all interfaces (use with caution)
-xplan mcp serve --transport http --host 0.0.0.0 --port 3000
 ```
+
+!!! note "HTTP transport not implemented"
+    `--transport http` currently prints a notice and waits for Ctrl-C without serving requests. Use stdio.
 
 ### tools
 
@@ -73,7 +70,6 @@ Tools are actions that AI agents can execute:
 | `get_superannuation_balance` | Get super fund details and balances |
 | `get_risk_profile` | Get client risk profile assessment |
 | `update_risk_profile` | Update client risk profile |
-| `generate_report` | Generate PDF/CSV/JSON reports |
 | `list_documents` | List documents for a client |
 
 ### Tool Details
@@ -132,20 +128,6 @@ Tools are actions that AI agents can execute:
 }
 ```
 
-#### generate_report
-
-```json
-{
-  "name": "generate_report",
-  "description": "Generate a client report",
-  "parameters": {
-    "client_id": "string (required) - The client ID",
-    "report_type": "string (required) - Type: client_summary, portfolio_valuation, fee_disclosure, soa",
-    "format": "string (optional) - Output format: pdf, csv, json (default: pdf)"
-  }
-}
-```
-
 ## MCP Resources
 
 Resources are data endpoints that AI agents can read:
@@ -179,10 +161,7 @@ Add xplan-cli to your Claude Desktop configuration:
   "mcpServers": {
     "xplan": {
       "command": "xplan",
-      "args": ["mcp", "serve", "--transport", "stdio"],
-      "env": {
-        "XPLAN_API_BASE_URL": "https://api.iressopen.com.au"
-      }
+      "args": ["mcp", "serve", "--transport", "stdio"]
     }
   }
 }
@@ -197,10 +176,7 @@ For testing without API access:
   "mcpServers": {
     "xplan": {
       "command": "xplan",
-      "args": ["mcp", "serve", "--transport", "stdio"],
-      "env": {
-        "XPLAN_MOCK": "true"
-      }
+      "args": ["--mock", "mcp", "serve", "--transport", "stdio"]
     }
   }
 }
@@ -212,7 +188,7 @@ For testing without API access:
 {
   "mcpServers": {
     "xplan": {
-      "command": "/usr/local/bin/xplan",
+      "command": "/home/you/.cargo/bin/xplan",
       "args": ["mcp", "serve", "--transport", "stdio"]
     }
   }
@@ -228,52 +204,15 @@ Once configured, you can ask Claude questions like:
 - "What is the insurance coverage for client CLI001?"
 - "What's the risk profile for client CLI002?"
 - "Update the risk profile for CLI001 to balanced"
-- "Generate a client summary report for CLI001"
 - "List all documents for client CLI001"
-
-## HTTP Transport
-
-For non-Claude integrations, use HTTP transport:
-
-```bash
-xplan mcp serve --transport http --port 3000
-```
-
-### Endpoints
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/` | Server info |
-| POST | `/tools/{name}` | Execute a tool |
-| GET | `/resources/{uri}` | Get a resource |
-| GET | `/tools` | List available tools |
-| GET | `/resources` | List available resources |
-
-### Example Requests
-
-```bash
-# List tools
-curl http://localhost:3000/tools
-
-# Search clients
-curl -X POST http://localhost:3000/tools/search_clients \
-  -H "Content-Type: application/json" \
-  -d '{"query": "Smith", "limit": 10}'
-
-# Get client resource
-curl http://localhost:3000/resources/xplan://client/CLI001
-```
 
 ## Security Considerations
 
 !!! warning "Authentication Required"
     Ensure you have authenticated (`xplan auth login`) before starting the MCP server. The server uses your stored credentials.
 
-!!! warning "HTTP Transport"
-    When using HTTP transport:
-    - Default binding is `127.0.0.1` (localhost only)
-    - Do not expose to public networks without additional security
-    - Consider using reverse proxy with authentication for production
+!!! note "Startup message on stdout"
+    `xplan mcp serve` currently prints `Starting MCP server on stdio...` to stdout before the first JSON-RPC message. Some MCP clients may log this as a parse error.
 
 ## Troubleshooting
 
@@ -291,16 +230,9 @@ Verify tools are available:
 xplan mcp tools
 ```
 
-### Connection issues (HTTP)
-
-Check if port is in use:
-```bash
-lsof -i :3000
-```
-
 ### Debugging
 
-Enable verbose logging:
+Enable debug logging (log lines are written to stdout and will interleave with protocol messages, so use this only when testing by hand):
 ```bash
-xplan --verbose mcp serve
+RUST_LOG=debug xplan mcp serve
 ```

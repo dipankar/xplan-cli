@@ -12,10 +12,10 @@ Before you begin, ensure you have:
 
 ## Installation Options
 
-=== "Crates.io (Recommended)"
+=== "Cargo (from GitHub)"
 
     ```bash
-    cargo install xplan-cli
+    cargo install --git https://github.com/dipankar/xplan-cli
     ```
 
 === "From Source"

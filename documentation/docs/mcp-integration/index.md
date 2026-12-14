@@ -6,9 +6,9 @@ xplan-cli implements the [Model Context Protocol](https://modelcontextprotocol.i
 
 The Model Context Protocol is an open standard that allows AI assistants to:
 
-- **Execute tools** - Perform actions like searching clients or generating reports
+- **Execute tools** - Perform actions like searching clients or updating a risk profile
 - **Read resources** - Access data via structured URIs
-- **Use prompts** - Leverage pre-built prompts for common workflows
+- **Use prompts** - Pre-built prompts: `client_review`, `portfolio_analysis`, `insurance_needs`
 
 ## Quick Start
 
@@ -18,8 +18,8 @@ The Model Context Protocol is an open standard that allows AI assistants to:
 # stdio transport (for Claude Desktop)
 xplan mcp serve
 
-# HTTP transport (for other integrations)
-xplan mcp serve --transport http --port 3000
+# Try it with sample data
+xplan --mock mcp serve
 ```
 
 ### Configure Claude Desktop
@@ -44,7 +44,6 @@ Once configured, ask Claude:
 - "Search for clients named Smith"
 - "Show me the portfolio for client CLI001"
 - "What's the insurance coverage for CLI002?"
-- "Generate a client summary report for CLI001"
 
 ## Capabilities
 
@@ -61,7 +60,6 @@ Actions that AI agents can execute:
 | `get_superannuation_balance` | Get super balances |
 | `get_risk_profile` | Get risk profile |
 | `update_risk_profile` | Update risk profile |
-| `generate_report` | Generate reports |
 | `list_documents` | List documents |
 
 [View all tools →](tools.md)
@@ -84,9 +82,9 @@ Data endpoints accessible via URI:
 
 ## Transport Options
 
-### stdio (Recommended)
+### stdio
 
-Standard input/output transport for local integration:
+Standard input/output transport for local integration (the only transport implemented today):
 
 ```bash
 xplan mcp serve --transport stdio
@@ -94,15 +92,9 @@ xplan mcp serve --transport stdio
 
 Best for: Claude Desktop, local AI applications
 
-### HTTP
+### HTTP (not implemented)
 
-HTTP-based transport for remote/network access:
-
-```bash
-xplan mcp serve --transport http --port 3000
-```
-
-Best for: Web applications, distributed systems
+`--transport http` is accepted but currently only prints a notice and waits for Ctrl-C.
 
 ## Documentation
 
@@ -114,6 +106,3 @@ Best for: Web applications, distributed systems
 
 !!! warning "Authentication Required"
     The MCP server uses your stored credentials. Ensure you've authenticated with `xplan auth login` before starting the server.
-
-!!! warning "HTTP Transport"
-    HTTP transport binds to localhost by default. Use caution when exposing to network access.

@@ -346,53 +346,6 @@ Update client risk profile.
 
 ---
 
-### generate_report
-
-Generate a client report.
-
-**Parameters:**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `client_id` | string | Yes | The client ID |
-| `report_type` | string | Yes | Report type (see below) |
-| `format` | string | No | Output format: pdf, csv, json (default: pdf) |
-
-**Report Types:**
-
-- `client_summary` - Client overview
-- `portfolio_valuation` - Portfolio holdings and values
-- `fee_disclosure` - Fee disclosure statement
-- `soa` - Statement of Advice
-
-**Example:**
-
-```json
-{
-  "name": "generate_report",
-  "arguments": {
-    "client_id": "CLI001",
-    "report_type": "client_summary",
-    "format": "pdf"
-  }
-}
-```
-
-**Response:**
-
-```json
-{
-  "success": true,
-  "report_type": "client_summary",
-  "client_id": "CLI001",
-  "format": "pdf",
-  "file_path": "/tmp/CLI001_client_summary_2024-03-01.pdf",
-  "size_bytes": 125000
-}
-```
-
----
-
 ### list_documents
 
 List documents for a client.

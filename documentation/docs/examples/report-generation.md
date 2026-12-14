@@ -2,6 +2,12 @@
 
 Automated report generation workflows and examples.
 
+!!! warning "Draft templates"
+    Reports are generated locally by xplan-cli from client data fetched through the API. The client summary and portfolio valuation use real client data. The fee-disclosure and Statement of Advice (SOA) reports are draft templates: the fee amounts ($2,200 advice fee, 0.20% platform fee), goals, recommendations and service lists are fixed placeholder text, not values from Xplan. Do not send them to clients without review.
+
+!!! note "PDF fonts"
+    PDF output needs the Liberation Sans fonts (e.g. `fonts-liberation` on Debian/Ubuntu) in one of the standard Linux font directories. If they are not found, the report is written as a `.txt` file instead and a note is printed.
+
 ## Single Client Reports
 
 ### Generate All Reports
@@ -322,7 +328,7 @@ report_file=$(ls -t "$temp_dir"/*.pdf | head -1)
 if [ -f "$report_file" ]; then
   # Upload to client documents
   xplan document upload \
-    --client-id "$CLIENT_ID" \
+    "$CLIENT_ID" \
     --file "$report_file" \
     --type report \
     --name "$(basename "$report_file" .pdf)" \

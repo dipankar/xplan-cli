@@ -1,18 +1,19 @@
 # Authentication
 
-Detailed reference for xplan-cli authentication methods.
+Reference for how xplan-cli authenticates to the Xplan API, as currently implemented.
 
 ## Overview
 
-xplan-cli supports three authentication methods:
+| Method | Status |
+|--------|--------|
+| **API Key** (App ID + App Secret) | Implemented |
+| **Basic Auth** (username, optional TOTP 2FA secret) | Incomplete: values are stored, but no login/session is performed yet |
+| **OAuth 2.0** | Not implemented (`--oauth` prints a notice) |
 
-1. **API Key** - Application credentials (recommended)
-2. **Basic Auth** - Username/password with optional 2FA
-3. **OAuth 2.0** - User authorization flow
+!!! note
+    The request headers below reflect what the code sends today. They have not been checked against IRESS documentation here; consult your Xplan API documentation for the authentication scheme your instance expects.
 
 ## API Key Authentication
-
-The recommended method for production and automated use.
 
 ### Setup
 
@@ -22,234 +23,92 @@ xplan auth login --api-key <APP_ID> --api-secret <SECRET>
 
 ### How It Works
 
-1. App credentials are stored securely in OS keyring
-2. On each request, credentials are used to obtain an access token
-3. Access tokens are cached until expiry
-4. Tokens are automatically refreshed when needed
+1. The App ID and App Secret are stored in the OS keyring.
+2. Every API request sends them as headers. No token exchange or caching takes place.
 
-### Token Lifecycle
+### Request Headers
 
 ```
-┌─────────────┐     ┌─────────────┐     ┌─────────────┐
-│ Store Creds │────▶│ Get Token   │────▶│ Make Request│
-└─────────────┘     └─────────────┘     └─────────────┘
-                           │                    │
-                           │                    ▼
-                    ┌──────┴──────┐     ┌─────────────┐
-                    │Token Expired│◀────│ 401 Response│
-                    └──────┬──────┘     └─────────────┘
-                           │
-                           ▼
-                    ┌─────────────┐
-                    │Refresh Token│
-                    └─────────────┘
+X-App-ID: <app_id>
+X-App-Secret: <app_secret>
 ```
 
-### Request Header
-
-```
-Authorization: Bearer <access_token>
-X-App-Id: <app_id>
-```
-
-## Basic Authentication
-
-Username/password authentication for interactive use.
-
-### Without 2FA
-
-```bash
-xplan auth login --username <USER>
-# Password prompted securely
-```
-
-### With 2FA (TOTP)
+## Basic Authentication (incomplete)
 
 ```bash
 xplan auth login --username <USER> --totp-secret <TOTP_SECRET>
 ```
 
-### How TOTP Works
+The username and optional TOTP secret are saved to the keyring. The CLI does not yet prompt for a password or obtain an access token, so requests made with basic auth configured fail with "Authentication required". A TOTP code generator (SHA-1, 6 digits, 30-second step) exists in the code but is not yet wired into a login flow.
 
-1. TOTP secret is stored in keyring
-2. On each authentication, a 6-digit code is generated
-3. Code changes every 30 seconds
-4. Code is included with the authentication request
-
-### Finding Your TOTP Secret
-
-The TOTP secret is the base32-encoded key from your authenticator app setup:
-
-- Look for "Manual entry" or "Can't scan QR code?" option
-- It's typically 16-32 characters like `JBSWY3DPEHPK3PXP`
-
-### Request Flow
-
-```
-┌────────────┐     ┌────────────┐     ┌────────────┐
-│  Username  │────▶│  Password  │────▶│ TOTP Code  │
-└────────────┘     └────────────┘     └────────────┘
-                                            │
-                                            ▼
-                                     ┌────────────┐
-                                     │  Session   │
-                                     └────────────┘
-```
-
-## OAuth 2.0
-
-User-authorized access using the OAuth 2.0 flow.
-
-### Setup
+## OAuth 2.0 (not implemented)
 
 ```bash
 xplan auth login --oauth
 ```
 
-### Flow
+Prints a notice and exits. The credential store has fields for access token, refresh token and expiry, and the request layer can send a Bearer token if one is present, but nothing obtains or refreshes tokens yet.
 
-1. CLI opens browser for authorization
-2. User logs in and authorizes the application
-3. Authorization server redirects with code
-4. CLI exchanges code for access/refresh tokens
-5. Tokens stored in keyring
-
-### OAuth Configuration
-
-OAuth requires configuration in Xplan:
-
-- **Redirect URI**: `http://localhost:8080/callback`
-- **Scopes**: Read, Write access as needed
-
-### Token Storage
-
-```json
-{
-  "access_token": "eyJ...",
-  "refresh_token": "dGhp...",
-  "expires_at": "2024-03-15T14:30:00Z",
-  "token_type": "Bearer"
-}
-```
-
-## Token Management
-
-### Viewing Status
+## Status
 
 ```bash
 xplan auth status
 ```
 
-**Output:**
+Example output for API key auth:
 
 ```
 Authentication Status
----------------------
-Method:  API Key
-App ID:  YOUR_A****
-Status:  Authenticated
-Expires: 2024-03-15 14:30:00 (in 2 hours)
+=====================
+Method: API Key
+App ID: YOUR_APP...
+Status: Configured
 ```
 
-### Token Refresh
-
-Tokens are automatically refreshed when:
-
-- Token is expired or about to expire (< 5 minutes)
-- A 401 response is received
-
-### Manual Refresh
-
-Force re-authentication:
-
-```bash
-xplan auth logout
-xplan auth login --api-key <APP_ID> --api-secret <SECRET>
-```
+The App ID is truncated to its first 8 characters. In mock mode (`--mock`) the status reports "Mock (no authentication required)".
 
 ## Credential Storage
 
-### Storage Location
-
 | Platform | Backend |
 |----------|---------|
-| Linux | libsecret (GNOME Keyring, KDE Wallet) |
+| Linux | Secret Service via libsecret (GNOME Keyring, KDE Wallet) |
 | macOS | Keychain |
 | Windows | Windows Credential Manager |
 
-### Stored Fields
+Credentials are stored as a single JSON entry (service `xplan-cli`, account `credentials`) with these fields:
 
 ```json
 {
-  "method": "api_key",
   "app_id": "...",
   "app_secret": "...",
-  "access_token": "...",
-  "refresh_token": "...",
-  "expires_at": "...",
-  "username": "...",
-  "totp_secret": "..."
+  "access_token": null,
+  "refresh_token": null,
+  "expires_at": null,
+  "username": null,
+  "totp_secret": null,
+  "auth_method": "apikey"
 }
 ```
 
-### Security
+`xplan auth logout` deletes the entry.
 
-- Credentials encrypted at rest by OS keyring
-- Never logged or written to files
-- Cleared completely on logout
-
-## Environment Variable Auth
-
-For CI/CD and automation:
-
-```bash
-export XPLAN_API_KEY="your-app-id"
-export XPLAN_API_SECRET="your-secret"
-xplan client list
-```
-
-!!! warning
-    Environment variables are less secure than keyring storage. Use for CI/CD only.
-
-## Priority Order
-
-Authentication methods are checked in order:
-
-1. Environment variables (`XPLAN_API_KEY`, `XPLAN_API_SECRET`)
-2. Stored credentials in keyring
+There are no environment variables for credentials; the keyring is the only source.
 
 ## Troubleshooting
 
 ### "Authentication required"
 
-No credentials stored. Run:
+No usable credentials are stored. Run:
 
 ```bash
 xplan auth login --api-key <APP_ID> --api-secret <SECRET>
 ```
 
-### "Invalid credentials"
+### "Invalid credentials" or "Token expired"
 
-Credentials may be incorrect or expired. Re-authenticate:
-
-```bash
-xplan auth logout
-xplan auth login --api-key <APP_ID> --api-secret <SECRET>
-```
-
-### "Token expired"
-
-Tokens should auto-refresh. If issues persist:
+Re-enter the credentials:
 
 ```bash
 xplan auth logout
 xplan auth login --api-key <APP_ID> --api-secret <SECRET>
 ```
-
-### "2FA code invalid"
-
-TOTP codes are time-sensitive. Ensure:
-
-1. System clock is accurate
-2. TOTP secret is correct
-3. Try again (codes change every 30 seconds)

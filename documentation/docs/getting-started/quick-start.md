@@ -10,30 +10,17 @@ Create the default configuration file:
 xplan config init
 ```
 
-This creates `~/.config/xplan-cli/config.toml` with default settings.
+This creates `config.toml` with default settings (`~/.config/xplan-cli/config.toml` on Linux; run `xplan config path` to see the location).
 
 ## 2. Configure Authentication
 
-Choose your authentication method:
+API key authentication is the only method that works today:
 
-=== "API Key (Recommended)"
+```bash
+xplan auth login --api-key <YOUR_APP_ID> --api-secret <YOUR_SECRET>
+```
 
-    ```bash
-    xplan auth login --api-key <YOUR_APP_ID> --api-secret <YOUR_SECRET>
-    ```
-
-=== "Basic Auth + 2FA"
-
-    ```bash
-    xplan auth login --username <USER> --totp-secret <TOTP_SECRET>
-    ```
-
-=== "Basic Auth (No 2FA)"
-
-    ```bash
-    xplan auth login --username <USER>
-    # You'll be prompted for password
-    ```
+No credentials? Skip this step and add `--mock` to any command to use built-in sample data (client IDs `C001`-`C003`).
 
 ## 3. Verify Connection
 
@@ -46,10 +33,10 @@ xplan auth status
 Expected output:
 ```
 Authentication Status
----------------------
+=====================
 Method: API Key
-App ID: YOUR_A****
-Status: Authenticated
+App ID: YOUR_APP...
+Status: Configured
 ```
 
 ## 4. Run Your First Commands

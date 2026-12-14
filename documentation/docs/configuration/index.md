@@ -27,17 +27,12 @@ The primary configuration method. Settings are stored in a TOML file.
 | Platform | Path |
 |----------|------|
 | Linux | `~/.config/xplan-cli/config.toml` |
-| macOS | `~/Library/Application Support/xplan-cli/config.toml` |
-| Windows | `%APPDATA%\xplan-cli\config.toml` |
+| macOS | `~/Library/Application Support/com.xplan.xplan-cli/config.toml` |
+| Windows | `%APPDATA%\xplan\xplan-cli\config\config.toml` |
 
 ### 2. Environment Variables
 
-Override any setting with `XPLAN_` prefixed environment variables:
-
-```bash
-XPLAN_MOCK=true xplan client list
-XPLAN_OUTPUT_DEFAULT_FORMAT=json xplan client list
-```
+Environment-variable overrides (`XPLAN_*`) are not working yet; see [Environment Variables](environment.md).
 
 ### 3. Command-Line Arguments
 
@@ -53,9 +48,8 @@ xplan --mock client list
 Settings are applied in this order (highest priority first):
 
 1. Command-line arguments
-2. Environment variables
-3. Configuration file
-4. Default values
+2. Configuration file
+3. Default values
 
 ## Sections
 
@@ -71,16 +65,16 @@ Settings are applied in this order (highest priority first):
 xplan config set api.use_uat true
 ```
 
-### Change Default Output Format
+### Change Output Format
 
 ```bash
-xplan config set output.default_format json
+xplan client list --format json
 ```
 
-### Enable Mock Mode
+### Use Mock Mode
 
 ```bash
-xplan config set mock.enabled true
+xplan --mock client list
 ```
 
 ### Reset to Defaults

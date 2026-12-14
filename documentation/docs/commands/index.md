@@ -1,6 +1,6 @@
 # Commands Reference
 
-xplan-cli provides 10 command groups covering all aspects of Xplan functionality.
+xplan-cli provides 10 command groups.
 
 ## Global Options
 
@@ -8,7 +8,7 @@ These options are available for all commands:
 
 | Option | Description |
 |--------|-------------|
-| `-v, --verbose` | Enable verbose output |
+| `-v, --verbose` | Accepted; no effect yet (use `RUST_LOG=debug`) |
 | `-f, --format <FORMAT>` | Output format: table, json, json-compact, csv, minimal |
 | `--mock` | Use mock data instead of real API |
 | `-h, --help` | Print help information |

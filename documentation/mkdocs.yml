@@ -1,7 +1,6 @@
 site_name: xplan-cli Documentation
-site_url: https://dipankar.github.io/xplan-cli/
-site_description: Agent-focused CLI for IRESS Xplan financial planning software
-site_author: Dipankar
+site_description: Unofficial agent-focused CLI and MCP server for IRESS Xplan financial planning software
+site_author: Dipankar Sarkar
 
 repo_name: dipankar/xplan-cli
 repo_url: https://github.com/dipankar/xplan-cli

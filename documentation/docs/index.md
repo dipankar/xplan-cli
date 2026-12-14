@@ -2,17 +2,23 @@
 
 Agent-focused CLI for IRESS Xplan financial planning software with MCP (Model Context Protocol) support.
 
+!!! note "Unofficial"
+    Unofficial. Not affiliated with or endorsed by IRESS. "IRESS" and "Xplan" are trademarks of their respective owner.
+
+!!! warning "Early development"
+    Mock mode works without credentials. API-key authentication is implemented. OAuth login and the HTTP MCP transport are not implemented yet, and basic-auth/2FA settings are stored but not yet used to obtain a session.
+
 ## Overview
 
-xplan-cli provides a powerful command-line interface to interact with the IRESS Xplan API. It's designed for both direct command-line usage and as a backend for AI agents via the Model Context Protocol.
+xplan-cli provides a command-line interface to interact with the IRESS Xplan API. It's designed for both direct command-line usage and as a backend for AI agents via the Model Context Protocol.
 
 ## Key Features
 
-- **10 Command Groups** - Comprehensive coverage of Xplan functionality
-- **MCP Integration** - Model Context Protocol server for AI agent integration
-- **Multiple Auth Methods** - API Key, Basic Auth + 2FA (TOTP), OAuth
+- **10 Command Groups** - auth, client, portfolio, insurance, super, risk, document, report, mcp, config
+- **MCP Integration** - Model Context Protocol server (stdio) with 8 tools, 7 resources and 3 prompts
+- **Authentication** - API Key (implemented); Basic Auth + 2FA and OAuth are planned
 - **5 Output Formats** - table, json, json-compact, csv, minimal
-- **PDF Report Generation** - Client summaries, portfolio valuations, fee disclosures, SOAs
+- **Report Generation** (PDF, CSV, JSON) - Client summaries and portfolio valuations, plus draft fee-disclosure and SOA templates with placeholder content
 - **Secure Credential Storage** - OS-native keyring integration
 
 ## Quick Links
@@ -23,7 +29,7 @@ xplan-cli provides a powerful command-line interface to interact with the IRESS 
 
     ---
 
-    Install xplan-cli via Cargo or build from source
+    Install xplan-cli from GitHub with Cargo or build from source
 
     [:octicons-arrow-right-24: Getting Started](getting-started/installation.md)
 
@@ -70,7 +76,7 @@ xplan-cli provides a powerful command-line interface to interact with the IRESS 
 
 ## Requirements
 
-- **Rust 1.70+** (for building from source)
+- **A recent stable Rust toolchain** (for building and installing)
 - **IRESS Xplan API access** with valid credentials
 - **OS keyring support** for secure credential storage
 

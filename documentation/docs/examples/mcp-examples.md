@@ -83,18 +83,10 @@ Claude uses `update_risk_profile`:
 
 ### Report Generation
 
-> "Generate a client summary report for CLI001"
+Report generation is not exposed as an MCP tool yet. Generate reports with the CLI instead:
 
-Claude uses `generate_report`:
-```json
-{
-  "name": "generate_report",
-  "arguments": {
-    "client_id": "CLI001",
-    "report_type": "client_summary",
-    "format": "pdf"
-  }
-}
+```bash
+xplan report client-summary CLI001 --report-format pdf
 ```
 
 ## Complex Workflows
@@ -136,148 +128,14 @@ Claude will:
 2. Present side-by-side comparison
 3. Highlight differences
 
-## HTTP API Examples
+## Scripting
 
-If using HTTP transport:
-
-### Start Server
+The MCP server currently supports only the stdio transport (HTTP is not implemented). For scripts, call the CLI directly with JSON output:
 
 ```bash
-xplan mcp serve --transport http --port 3000
-```
-
-### Search Clients
-
-```bash
-curl -X POST http://localhost:3000/tools/search_clients \
-  -H "Content-Type: application/json" \
-  -d '{"query": "Smith", "limit": 10}'
-```
-
-### Get Client Details
-
-```bash
-curl -X POST http://localhost:3000/tools/get_client_details \
-  -H "Content-Type: application/json" \
-  -d '{"client_id": "CLI001", "include": ["portfolio", "insurance"]}'
-```
-
-### Get Resource
-
-```bash
-curl http://localhost:3000/resources/xplan://client/CLI001/portfolio
-```
-
-### Update Risk Profile
-
-```bash
-curl -X POST http://localhost:3000/tools/update_risk_profile \
-  -H "Content-Type: application/json" \
-  -d '{
-    "client_id": "CLI001",
-    "profile": "balanced",
-    "notes": "Updated via API"
-  }'
-```
-
-### Generate Report
-
-```bash
-curl -X POST http://localhost:3000/tools/generate_report \
-  -H "Content-Type: application/json" \
-  -d '{
-    "client_id": "CLI001",
-    "report_type": "client_summary",
-    "format": "json"
-  }'
-```
-
-## Scripting with MCP
-
-### Python Integration
-
-```python
-import requests
-import json
-
-MCP_URL = "http://localhost:3000"
-
-def search_clients(query, limit=20):
-    """Search for clients using MCP."""
-    response = requests.post(
-        f"{MCP_URL}/tools/search_clients",
-        json={"query": query, "limit": limit}
-    )
-    return response.json()
-
-def get_client_portfolio(client_id):
-    """Get client portfolio via MCP resource."""
-    response = requests.get(
-        f"{MCP_URL}/resources/xplan://client/{client_id}/portfolio"
-    )
-    return response.json()
-
-def update_risk_profile(client_id, profile, notes=None):
-    """Update client risk profile."""
-    args = {"client_id": client_id, "profile": profile}
-    if notes:
-        args["notes"] = notes
-
-    response = requests.post(
-        f"{MCP_URL}/tools/update_risk_profile",
-        json=args
-    )
-    return response.json()
-
-# Example usage
-clients = search_clients("Smith")
-for client in clients["clients"]:
-    portfolio = get_client_portfolio(client["id"])
-    print(f"{client['first_name']} {client['last_name']}: ${portfolio['total_value']}")
-```
-
-### Node.js Integration
-
-```javascript
-const axios = require('axios');
-
-const MCP_URL = 'http://localhost:3000';
-
-async function searchClients(query, limit = 20) {
-  const response = await axios.post(`${MCP_URL}/tools/search_clients`, {
-    query,
-    limit
-  });
-  return response.data;
-}
-
-async function getClientPortfolio(clientId) {
-  const response = await axios.get(
-    `${MCP_URL}/resources/xplan://client/${clientId}/portfolio`
-  );
-  return response.data;
-}
-
-async function generateReport(clientId, reportType, format = 'pdf') {
-  const response = await axios.post(`${MCP_URL}/tools/generate_report`, {
-    client_id: clientId,
-    report_type: reportType,
-    format
-  });
-  return response.data;
-}
-
-// Example usage
-async function main() {
-  const clients = await searchClients('Smith');
-
-  for (const client of clients.clients) {
-    const portfolio = await getClientPortfolio(client.id);
-    console.log(`${client.first_name} ${client.last_name}: $${portfolio.total_value}`);
-  }
-}
-
-main();
+xplan client search "Smith" --format json
+xplan client get CLI001 --include portfolio,insurance --format json
+xplan risk update CLI001 --profile balanced --notes "Updated via script"
 ```
 
 ## AI Prompts for Financial Planning

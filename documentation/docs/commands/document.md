@@ -75,14 +75,14 @@ xplan document get DOC001
 Upload a document.
 
 ```bash
-xplan document upload [OPTIONS]
+xplan document upload <CLIENT_ID> [OPTIONS]
 ```
 
 **Options:**
 
 | Option | Description | Required |
 |--------|-------------|----------|
-| `--client-id <ID>` | Client ID | Yes |
+| `<CLIENT_ID>` (positional) | Client ID | Yes |
 | `--file <PATH>` | Path to file | Yes |
 | `-t, --type <TYPE>` | Document type | Yes |
 | `--name <NAME>` | Document name/title | No |
@@ -94,13 +94,13 @@ xplan document upload [OPTIONS]
 ```bash
 # Upload with required options
 xplan document upload \
-  --client-id CLI001 \
+  CLI001 \
   --file ./soa_2024.pdf \
   --type soa
 
 # Upload with full metadata
 xplan document upload \
-  --client-id CLI001 \
+  CLI001 \
   --file ./soa_2024.pdf \
   --type soa \
   --name "Statement of Advice 2024" \
@@ -225,7 +225,7 @@ Path:     /documents/CLI001/DOC005.pdf
 for file in ./documents/*.pdf; do
   filename=$(basename "$file" .pdf)
   xplan document upload \
-    --client-id CLI001 \
+    CLI001 \
     --file "$file" \
     --type other \
     --name "$filename"

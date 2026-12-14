@@ -24,7 +24,7 @@ xplan auth login [OPTIONS]
 | `--api-secret <SECRET>` | API Secret |
 | `--username <USER>` | Username for basic authentication |
 | `--totp-secret <SECRET>` | TOTP secret for 2FA |
-| `--oauth` | Use OAuth flow |
+| `--oauth` | OAuth flow (not implemented yet; prints a notice) |
 
 **Examples:**
 
@@ -34,18 +34,14 @@ xplan auth login [OPTIONS]
     xplan auth login --api-key YOUR_APP_ID --api-secret YOUR_SECRET
     ```
 
-=== "Basic Auth + 2FA"
+=== "Basic Auth + 2FA (stored only)"
 
     ```bash
-    xplan auth login --username john.doe --totp-secret JBSWY3DPEHPK3PXP
+    xplan auth login --username john.doe --totp-secret <TOTP_SECRET>
     ```
 
-=== "Basic Auth (Interactive)"
-
-    ```bash
-    xplan auth login --username john.doe
-    # Password will be prompted
-    ```
+!!! warning "Basic auth is incomplete"
+    `--username` and `--totp-secret` are saved to the keyring, but the CLI does not yet prompt for a password or obtain a session with them. Use API key authentication.
 
 ### logout
 
@@ -69,11 +65,10 @@ xplan auth status
 
 ```
 Authentication Status
----------------------
-Method:  API Key
-App ID:  YOUR_A****
-Status:  Authenticated
-Expires: 2024-03-15 14:30:00
+=====================
+Method: API Key
+App ID: YOUR_APP...
+Status: Configured
 ```
 
 ## Authentication Methods
@@ -89,9 +84,9 @@ The recommended method for production use. Requires:
 xplan auth login --api-key <APP_ID> --api-secret <APP_SECRET>
 ```
 
-### Basic Authentication
+### Basic Authentication (incomplete)
 
-Username/password authentication with optional 2FA support:
+Username and TOTP secret can be stored, but logging in with them is not implemented yet:
 
 ```bash
 # Without 2FA
@@ -103,14 +98,12 @@ xplan auth login --username <USER> --totp-secret <SECRET>
 
 ### OAuth 2.0
 
-OAuth flow for user authorization:
-
 ```bash
 xplan auth login --oauth
 ```
 
-!!! note "OAuth Implementation"
-    OAuth flow opens a browser for authorization and listens for the callback.
+!!! note "Not implemented"
+    The OAuth flow is not implemented yet. The command prints a notice and exits; use API key authentication instead.
 
 ## Credential Storage
 
@@ -125,7 +118,7 @@ Credentials are stored securely using OS-native keyrings:
 Stored data includes:
 
 - App ID and Secret (API Key auth)
-- Access and refresh tokens (OAuth)
+- Access and refresh tokens (reserved for OAuth, not yet used)
 - Token expiry timestamps
 - Username (Basic auth)
 - TOTP secret (2FA)
@@ -133,20 +126,11 @@ Stored data includes:
 ## Security Best Practices
 
 1. **Use API Keys** for automated/scripted access
-2. **Use 2FA** when using basic authentication
-3. **Logout** when done on shared systems: `xplan auth logout`
-4. **Never commit** credentials to version control
-5. **Use environment variables** for CI/CD pipelines
+2. **Logout** when done on shared systems: `xplan auth logout`
+3. **Never commit** credentials to version control
 
-## Environment Variables
-
-You can also provide credentials via environment variables:
-
-```bash
-export XPLAN_API_KEY="your-app-id"
-export XPLAN_API_SECRET="your-secret"
-xplan client list
-```
+!!! note "No credential environment variables"
+    Credentials are read only from the OS keyring. There are no `XPLAN_API_KEY` / `XPLAN_API_SECRET` environment variables.
 
 ## Troubleshooting
 
@@ -156,7 +140,7 @@ Run `xplan auth login` to configure credentials.
 
 ### "Token expired"
 
-Tokens are automatically refreshed. If issues persist, run `xplan auth logout` then `xplan auth login`.
+Token refresh is not implemented. Run `xplan auth logout` then `xplan auth login`.
 
 ### "Keyring not available"
 

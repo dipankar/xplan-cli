@@ -2,10 +2,11 @@
 name = "xplan-cli"
 version = "0.1.0"
 edition = "2021"
-description = "Agent-focused CLI for IRESS Xplan financial planning software"
-authors = ["Dipankar"]
+description = "Unofficial agent-focused CLI and MCP server for IRESS Xplan financial planning software"
+authors = ["Dipankar Sarkar"]
 license = "MIT"
 repository = "https://github.com/dipankar/xplan-cli"
+readme = "README.md"
 keywords = ["xplan", "iress", "financial-planning", "cli", "mcp"]
 categories = ["command-line-utilities", "finance"]
 

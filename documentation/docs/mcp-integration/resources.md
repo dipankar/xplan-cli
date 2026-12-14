@@ -350,16 +350,3 @@ Resource errors return standard error format:
 }
 ```
 
-## Caching
-
-Resources may be cached by MCP clients. Cache headers:
-
-| Resource | Cache Duration |
-|----------|----------------|
-| `xplan://clients` | 5 minutes |
-| `xplan://client/{id}` | 5 minutes |
-| `xplan://client/{id}/portfolio` | 1 minute |
-| `xplan://client/{id}/insurance` | 5 minutes |
-| `xplan://client/{id}/super` | 5 minutes |
-| `xplan://client/{id}/risk` | 5 minutes |
-| `xplan://client/{id}/documents` | 5 minutes |

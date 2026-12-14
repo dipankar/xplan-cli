@@ -1,10 +1,16 @@
 # report
 
-Generate reports in IRESS Xplan.
+Generate client reports from Xplan data.
 
 ## Overview
 
-The `report` command generates various client reports in PDF, CSV, or JSON formats.
+The `report` command generates client reports in PDF, CSV, or JSON formats.
+
+!!! warning "Draft templates"
+    Reports are generated locally by xplan-cli from client data fetched through the API. The client summary and portfolio valuation use real client data. The fee-disclosure and Statement of Advice (SOA) reports are draft templates: the fee amounts ($2,200 advice fee, 0.20% platform fee), goals, recommendations and service lists are fixed placeholder text, not values from Xplan. Do not send them to clients without review.
+
+!!! note "PDF fonts"
+    PDF output needs the Liberation Sans fonts (e.g. `fonts-liberation` on Debian/Ubuntu) in one of the standard Linux font directories. If they are not found, the report is written as a `.txt` file instead and a note is printed.
 
 ## Subcommands
 
@@ -160,31 +166,25 @@ xplan report types
 ### Report Generation
 
 ```
-Generating report...
-
-Report Generated Successfully!
-==============================
-Type:     Client Summary
-Client:   CLI001 (John Smith)
-Format:   PDF
-Size:     1.2 MB
-File:     ./CLI001_client_summary_2024-03-01.pdf
+Report generated: ./client_summary_CLI001_20240301.pdf
 ```
+
+Files are named `<report_type>_<client_id>_<YYYYMMDD>.<ext>`.
 
 ### Report Types
 
 ```
-Available Report Types
-======================
+Available Report Types:
+========================
+  client-summary      - Overview of client profile and current position
+  portfolio-valuation - Holdings, asset allocation, and performance
+  fee-disclosure      - Annual fee disclosure statement
+  soa                 - Statement of Advice
 
-┌──────────────────────┬──────────────────────────────┬──────────────────┐
-│ Report Type          │ Description                  │ Formats          │
-├──────────────────────┼──────────────────────────────┼──────────────────┤
-│ client-summary       │ Client overview and summary  │ pdf, csv, json   │
-│ portfolio-valuation  │ Portfolio holdings & values  │ pdf, csv, json   │
-│ fee-disclosure       │ Fee disclosure statement     │ pdf, csv, json   │
-│ soa                  │ Statement of Advice          │ pdf, csv, json   │
-└──────────────────────┴──────────────────────────────┴──────────────────┘
+Supported Formats:
+  pdf  - PDF document
+  csv  - CSV spreadsheet
+  json - JSON data
 ```
 
 ### JSON Report Output
@@ -192,34 +192,16 @@ Available Report Types
 ```json
 {
   "report_type": "client_summary",
-  "client": {
-    "id": "CLI001",
-    "name": "John Smith",
-    "status": "active"
-  },
-  "generated_at": "2024-03-01T10:30:00Z",
-  "summary": {
-    "total_portfolio_value": 450000,
-    "total_super_balance": 575000,
-    "total_insurance_cover": 2000000,
-    "risk_profile": "balanced"
-  },
-  "portfolios": [...],
-  "insurance": [...],
-  "super_funds": [...]
+  "generated_at": "2024-03-01T10:30:00+11:00",
+  "client": { "id": "CLI001", "entity_name": "Smith, John", "...": "full client record" }
 }
 ```
 
+Portfolio valuation JSON adds `as_of_date` and `portfolios`; SOA JSON adds `adviser_name`, `portfolios`, `insurance` and `risk_profile`.
+
 ## PDF Report Features
 
-Generated PDF reports include:
-
-- **Header**: Company branding, report title, date
-- **Client Information**: Name, contact details, adviser
-- **Summary Section**: Key metrics and totals
-- **Detailed Tables**: Holdings, policies, contributions
-- **Charts**: Asset allocation, performance graphs
-- **Footer**: Disclaimers, page numbers
+PDF reports are plain text layouts (title, section headings, label/value fields and paragraphs). There is no branding, charts or tables yet.
 
 ## Scripting Examples
 
@@ -271,8 +253,8 @@ xplan report client-summary CLI001 --output /tmp/
 
 # Upload to document management
 xplan document upload \
-  --client-id CLI001 \
-  --file /tmp/CLI001_client_summary_*.pdf \
+  CLI001 \
+  --file /tmp/client_summary_CLI001_*.pdf \
   --type other \
   --name "Client Summary $(date +%Y-%m-%d)"
 ```

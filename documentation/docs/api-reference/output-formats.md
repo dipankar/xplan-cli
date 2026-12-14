@@ -16,17 +16,8 @@ xplan --format json client list
 xplan client list --format csv
 ```
 
-### Configuration Default
-
-```bash
-xplan config set output.default_format json
-```
-
-### Environment Variable
-
-```bash
-XPLAN_OUTPUT_DEFAULT_FORMAT=json xplan client list
-```
+!!! note
+    `output.default_format` in the config file is not yet applied; pass `--format` on each command.
 
 ## Format Reference
 
@@ -55,7 +46,7 @@ xplan client list --format table
 - UTF-8 box-drawing characters
 - Column alignment
 - Header row
-- Configurable colors (see `output.color`)
+- Colors (the `output.color` setting is not yet applied)
 
 **Best for:** Interactive terminal use, human readability
 
@@ -254,25 +245,7 @@ xplan client list --format json | jq 'length'
 
 ## Configuration
 
-### Disable Colors
-
-```bash
-xplan config set output.color false
-```
-
-Or:
-
-```bash
-XPLAN_OUTPUT_COLOR=false xplan client list
-```
-
-### Disable JSON Pretty-Printing
-
-```bash
-xplan config set output.pretty false
-```
-
-This affects `json` format only. Use `json-compact` for guaranteed minified output.
+`output.color` and `output.pretty` can be stored with `xplan config set`, but they are not yet applied by the commands. Use `--format json-compact` for minified JSON.
 
 ## Piping and Redirection
 

@@ -11,8 +11,8 @@ The `config` command manages xplan-cli settings stored in the configuration file
 | Platform | Path |
 |----------|------|
 | Linux | `~/.config/xplan-cli/config.toml` |
-| macOS | `~/Library/Application Support/xplan-cli/config.toml` |
-| Windows | `%APPDATA%\xplan-cli\config.toml` |
+| macOS | `~/Library/Application Support/com.xplan.xplan-cli/config.toml` |
+| Windows | `%APPDATA%\xplan\xplan-cli\config\config.toml` |
 
 ## Subcommands
 
@@ -87,21 +87,16 @@ xplan config set <KEY> <VALUE>
 **Examples:**
 
 ```bash
-# Change default output format
-xplan config set output.default_format json
-
 # Use UAT environment
 xplan config set api.use_uat true
 
-# Enable mock mode
-xplan config set mock.enabled true
-
 # Increase timeout
 xplan config set api.timeout_seconds 60
-
-# Disable colored output
-xplan config set output.color false
 ```
+
+!!! note "Not yet applied"
+    `output.default_format`, `output.color`, `output.pretty` and `mock.enabled` are stored but not yet read by the commands. Use the `--format` and `--mock` flags instead.
+
 
 ### path
 
@@ -171,41 +166,13 @@ xplan config init --force
 
 ## Environment Variables
 
-Environment variables override configuration file settings. Use `XPLAN_` prefix with uppercase, underscored names:
-
-| Variable | Config Key | Example |
-|----------|------------|---------|
-| `XPLAN_API_BASE_URL` | `api.base_url` | `https://custom.api.com` |
-| `XPLAN_API_UAT_URL` | `api.uat_url` | `https://custom.uat.com` |
-| `XPLAN_API_TIMEOUT_SECONDS` | `api.timeout_seconds` | `60` |
-| `XPLAN_API_USE_UAT` | `api.use_uat` | `true` |
-| `XPLAN_OUTPUT_DEFAULT_FORMAT` | `output.default_format` | `json` |
-| `XPLAN_OUTPUT_COLOR` | `output.color` | `false` |
-| `XPLAN_OUTPUT_PRETTY` | `output.pretty` | `false` |
-| `XPLAN_MOCK` | `mock.enabled` | `true` |
-| `XPLAN_MOCK_ENABLED` | `mock.enabled` | `true` |
-
-**Examples:**
-
-```bash
-# Use UAT for this command
-XPLAN_API_USE_UAT=true xplan client list
-
-# Output JSON for this command
-XPLAN_OUTPUT_DEFAULT_FORMAT=json xplan client list
-
-# Enable mock mode for testing
-XPLAN_MOCK=true xplan client list
-```
+Environment-variable overrides (`XPLAN_*`) are not working yet; see [Environment Variables](../configuration/environment.md).
 
 ## Configuration Priority
 
-Settings are applied in this order (highest priority first):
-
-1. **Command-line arguments** (e.g., `--format json`)
-2. **Environment variables** (e.g., `XPLAN_OUTPUT_DEFAULT_FORMAT=json`)
-3. **Configuration file** (`config.toml`)
-4. **Default values**
+1. **Command-line arguments** (e.g., `--format json`, `--mock`)
+2. **Configuration file** (`config.toml`)
+3. **Default values**
 
 ## Complete Configuration Example
 
@@ -252,8 +219,8 @@ enabled = false
 xplan config show
 
 # Check specific value
-if [ "$(xplan config get mock.enabled)" = "true" ]; then
-  echo "Running in mock mode"
+if [ "$(xplan config get api.use_uat)" = "true" ]; then
+  echo "Using UAT environment"
 fi
 ```
 

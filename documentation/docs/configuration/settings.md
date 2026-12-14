@@ -17,8 +17,8 @@ xplan config path
 | Platform | Path |
 |----------|------|
 | Linux | `~/.config/xplan-cli/config.toml` |
-| macOS | `~/Library/Application Support/xplan-cli/config.toml` |
-| Windows | `%APPDATA%\xplan-cli\config.toml` |
+| macOS | `~/Library/Application Support/com.xplan.xplan-cli/config.toml` |
+| Windows | `%APPDATA%\xplan\xplan-cli\config\config.toml` |
 
 ## Complete Configuration
 
@@ -87,6 +87,9 @@ use_uat = true
 ### [output]
 
 Output formatting settings.
+
+!!! note "Not yet applied"
+    `output.default_format`, `output.color`, `output.pretty` and `mock.enabled` are stored but not yet read by the commands. Use the `--format` and `--mock` flags instead.
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
@@ -157,8 +160,7 @@ xplan config get output.default_format
 
 ```bash
 xplan config set api.timeout_seconds 60
-xplan config set output.default_format json
-xplan config set mock.enabled true
+xplan config set api.use_uat true
 ```
 
 ### Reset to Defaults
@@ -171,13 +173,7 @@ xplan config init --force
 
 ### CI/CD Pipelines
 
-Use environment variables instead of config files:
-
-```bash
-export XPLAN_API_BASE_URL="https://api.example.com"
-export XPLAN_OUTPUT_DEFAULT_FORMAT="json-compact"
-export XPLAN_OUTPUT_COLOR="false"
-```
+Environment-variable overrides (`XPLAN_*`) are not working yet; see [Environment Variables](environment.md). Write a `config.toml` in the pipeline (or use `xplan config set`) and pass `--format json-compact` on each command.
 
 ### Multiple Environments
 
@@ -198,12 +194,7 @@ ln -sf ~/.config/xplan-cli/config.uat.toml ~/.config/xplan-cli/config.toml
 
 ### Testing Changes
 
-Use environment variables to test without modifying config:
-
 ```bash
-# Test with UAT
-XPLAN_API_USE_UAT=true xplan client list
-
-# Test with mock mode
-XPLAN_MOCK=true xplan client list
+# Test with mock data (no API calls)
+xplan --mock client list
 ```

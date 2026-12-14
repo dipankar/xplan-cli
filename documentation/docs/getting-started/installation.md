@@ -2,12 +2,12 @@
 
 This guide covers all installation methods for xplan-cli.
 
-## From Crates.io (Recommended)
+## With Cargo from GitHub (Recommended)
 
-The easiest way to install xplan-cli is via Cargo:
+xplan-cli is not published on crates.io. Install it directly from the GitHub repository:
 
 ```bash
-cargo install xplan-cli
+cargo install --git https://github.com/dipankar/xplan-cli
 ```
 
 This will download, compile, and install the `xplan` binary to `~/.cargo/bin/`.
@@ -79,43 +79,12 @@ Expected output:
 xplan 0.1.0
 ```
 
-## Shell Completions
-
-Generate shell completions for your shell:
-
-=== "Bash"
-
-    ```bash
-    xplan completions bash > /etc/bash_completion.d/xplan
-    # Or for user-local installation:
-    xplan completions bash > ~/.local/share/bash-completion/completions/xplan
-    ```
-
-=== "Zsh"
-
-    ```bash
-    xplan completions zsh > ~/.zfunc/_xplan
-    # Add to ~/.zshrc: fpath=(~/.zfunc $fpath)
-    ```
-
-=== "Fish"
-
-    ```bash
-    xplan completions fish > ~/.config/fish/completions/xplan.fish
-    ```
-
-=== "PowerShell"
-
-    ```powershell
-    xplan completions powershell > $HOME\Documents\PowerShell\Modules\xplan\xplan.psm1
-    ```
-
 ## Updating
 
 To update to the latest version:
 
 ```bash
-cargo install xplan-cli --force
+cargo install --git https://github.com/dipankar/xplan-cli --force
 ```
 
 ## Uninstalling
@@ -127,11 +96,11 @@ cargo uninstall xplan-cli
 To also remove configuration and credentials:
 
 ```bash
-# Linux/macOS
-rm -rf ~/.config/xplan-cli
+# Show where the config file lives on your system, then delete that directory
+xplan config path
 
-# Windows
-rmdir /s %APPDATA%\xplan-cli
+# Linux
+rm -rf ~/.config/xplan-cli
 ```
 
 !!! warning "Credentials"

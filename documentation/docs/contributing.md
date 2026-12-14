@@ -10,7 +10,7 @@ Please be respectful and constructive in all interactions. We're building someth
 
 ### Prerequisites
 
-- Rust 1.70 or later
+- A recent stable Rust toolchain
 - Git
 - An IDE with Rust support (VS Code with rust-analyzer recommended)
 

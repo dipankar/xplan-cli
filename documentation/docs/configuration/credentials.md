@@ -20,21 +20,17 @@ When you authenticate, the following is stored:
 |------------|-------------|-------------|
 | App ID | API Key | Your Xplan application ID |
 | App Secret | API Key | Your Xplan application secret |
-| Access Token | OAuth/API Key | Current access token |
-| Refresh Token | OAuth | Token for refreshing access |
-| Token Expiry | OAuth/API Key | When the token expires |
-| Username | Basic Auth | Login username |
-| TOTP Secret | Basic Auth + 2FA | Two-factor authentication secret |
+| Access Token | OAuth (not implemented) | Reserved; not populated yet |
+| Refresh Token | OAuth (not implemented) | Reserved; not populated yet |
+| Token Expiry | OAuth (not implemented) | Reserved; not populated yet |
+| Username | Basic Auth (incomplete) | Login username |
+| TOTP Secret | Basic Auth + 2FA (incomplete) | Two-factor authentication secret |
 
 ## Security Features
 
 ### Encryption
 
-Credentials are encrypted using your OS keyring:
-
-- **Linux**: GNOME Keyring uses AES-256 encryption
-- **macOS**: Keychain uses AES-256-GCM encryption
-- **Windows**: Credential Manager uses DPAPI encryption
+Credentials are protected by your OS keyring (Secret Service on Linux, Keychain on macOS, Credential Manager/DPAPI on Windows). Encryption details depend on the platform backend.
 
 ### No Plain Text
 
@@ -42,8 +38,9 @@ Credentials are **never** stored in:
 
 - Configuration files
 - Log files
-- Environment variables (except temporarily)
-- Command history
+- Environment variables
+
+Note that values passed on the command line (`--api-secret`, `--totp-secret`) may be recorded in your shell history.
 
 ### Session Isolation
 
@@ -57,10 +54,7 @@ Each user account has its own credential store.
 # API Key authentication
 xplan auth login --api-key <APP_ID> --api-secret <SECRET>
 
-# Basic authentication
-xplan auth login --username <USER>
-
-# Basic auth with 2FA
+# Basic auth with 2FA (stored only; login not implemented yet)
 xplan auth login --username <USER> --totp-secret <TOTP_SECRET>
 ```
 
@@ -70,15 +64,14 @@ xplan auth login --username <USER> --totp-secret <TOTP_SECRET>
 xplan auth status
 ```
 
-Output shows masked credentials:
+Output shows the App ID truncated to 8 characters:
 
 ```
 Authentication Status
----------------------
-Method:  API Key
-App ID:  YOUR_A****
-Status:  Authenticated
-Expires: 2024-03-15 14:30:00
+=====================
+Method: API Key
+App ID: YOUR_APP...
+Status: Configured
 ```
 
 ### Clear Credentials
@@ -128,13 +121,7 @@ dbus-run-session -- bash
 gnome-keyring-daemon --unlock
 ```
 
-Or use environment variables:
-
-```bash
-export XPLAN_API_KEY="your-app-id"
-export XPLAN_API_SECRET="your-secret"
-xplan client list
-```
+There is no environment-variable fallback for credentials; a working Secret Service is required on Linux.
 
 ## Troubleshooting
 
@@ -165,7 +152,7 @@ xplan auth login --api-key <APP_ID> --api-secret <SECRET>
 
 ### "Token expired"
 
-Tokens are usually auto-refreshed. If issues persist:
+Token refresh is not implemented. Re-enter credentials:
 
 ```bash
 xplan auth logout
@@ -203,14 +190,7 @@ Open Credential Manager, look under "Generic Credentials"
 
 ### CI/CD
 
-Use environment variables (not stored credentials):
-
-```yaml
-# GitHub Actions example
-env:
-  XPLAN_API_KEY: ${{ secrets.XPLAN_API_KEY }}
-  XPLAN_API_SECRET: ${{ secrets.XPLAN_API_SECRET }}
-```
+Credentials can only be read from the OS keyring, so headless CI runners need a Secret Service (see "Headless/Server" above). For tests that do not need the real API, use mock mode (`xplan --mock ...`).
 
 ### Shared Systems
 

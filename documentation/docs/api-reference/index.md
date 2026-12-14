@@ -9,8 +9,8 @@ Technical reference for xplan-cli internals and output formats.
 Detailed documentation of authentication methods:
 
 - API Key authentication
-- Basic authentication with 2FA
-- OAuth 2.0 flow
+- Basic authentication with 2FA (incomplete)
+- OAuth 2.0 flow (not implemented)
 - Token management
 
 ### [Output Formats](output-formats.md)
@@ -54,14 +54,3 @@ Error codes, messages, and troubleshooting:
 | `csv` | Spreadsheet import |
 | `minimal` | Shell scripting |
 
-### HTTP Status Mapping
-
-When using HTTP transport for MCP:
-
-| Status | Meaning |
-|--------|---------|
-| `200` | Success |
-| `400` | Bad request |
-| `401` | Unauthorized |
-| `404` | Not found |
-| `500` | Server error |
