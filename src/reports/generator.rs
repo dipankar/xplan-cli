@@ -150,19 +150,19 @@ impl<'a> ReportGenerator<'a> {
 
         match report_type {
             ReportType::ClientSummary => {
-                wtr.write_record(&["Field", "Value"])?;
-                wtr.write_record(&["ID", &client_data.id])?;
-                wtr.write_record(&["Name", &client_data.entity_name])?;
-                wtr.write_record(&["Status", &client_data.status.to_string()])?;
+                wtr.write_record(["Field", "Value"])?;
+                wtr.write_record(["ID", &client_data.id])?;
+                wtr.write_record(["Name", &client_data.entity_name])?;
+                wtr.write_record(["Status", &client_data.status.to_string()])?;
                 if let Some(ref email) = client_data.contact.email {
-                    wtr.write_record(&["Email", email])?;
+                    wtr.write_record(["Email", email])?;
                 }
             }
             ReportType::PortfolioValuation { .. } => {
                 let portfolios = self.client.portfolios().list_for_client(client_id).await?;
-                wtr.write_record(&["Portfolio ID", "Name", "Type", "Value"])?;
+                wtr.write_record(["Portfolio ID", "Name", "Type", "Value"])?;
                 for p in portfolios {
-                    wtr.write_record(&[
+                    wtr.write_record([
                         &p.id,
                         &p.name,
                         &p.portfolio_type.to_string(),
@@ -171,14 +171,14 @@ impl<'a> ReportGenerator<'a> {
                 }
             }
             ReportType::FeeDisclosure { .. } => {
-                wtr.write_record(&["Fee Type", "Amount", "Frequency"])?;
-                wtr.write_record(&["Advice Fee", "$2,200.00", "Annual"])?;
-                wtr.write_record(&["Platform Fee", "0.20%", "Annual"])?;
+                wtr.write_record(["Fee Type", "Amount", "Frequency"])?;
+                wtr.write_record(["Advice Fee", "$2,200.00", "Annual"])?;
+                wtr.write_record(["Platform Fee", "0.20%", "Annual"])?;
             }
             ReportType::StatementOfAdvice { .. } => {
-                wtr.write_record(&["Section", "Content"])?;
-                wtr.write_record(&["Client", &client_data.entity_name])?;
-                wtr.write_record(&["Date", &Local::now().format("%Y-%m-%d").to_string()])?;
+                wtr.write_record(["Section", "Content"])?;
+                wtr.write_record(["Client", &client_data.entity_name])?;
+                wtr.write_record(["Date", &Local::now().format("%Y-%m-%d").to_string()])?;
             }
         }
 

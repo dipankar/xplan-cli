@@ -126,23 +126,12 @@ impl std::fmt::Display for Percentage {
 }
 
 /// Audit timestamp fields
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct AuditInfo {
     pub created_at: Option<DateTime<Utc>>,
     pub updated_at: Option<DateTime<Utc>>,
     pub created_by: Option<String>,
     pub updated_by: Option<String>,
-}
-
-impl Default for AuditInfo {
-    fn default() -> Self {
-        Self {
-            created_at: None,
-            updated_at: None,
-            created_by: None,
-            updated_by: None,
-        }
-    }
 }
 
 /// Gender enum

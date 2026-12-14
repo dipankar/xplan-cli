@@ -387,7 +387,7 @@ impl TableDisplay for DocumentSummary {
         for item in items {
             let size = item
                 .file_size
-                .map(|s| format_bytes(s))
+                .map(format_bytes)
                 .unwrap_or_else(|| "-".to_string());
             table.add_row(vec![
                 &item.id,

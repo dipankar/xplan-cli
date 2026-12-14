@@ -113,7 +113,7 @@ impl AuthHandler {
             )
             .ok()?;
 
-            Some(totp.generate_current().ok()?)
+            totp.generate_current().ok()
         })
     }
 }
