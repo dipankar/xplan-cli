@@ -22,7 +22,7 @@ tokio = { version = "1", features = ["full"] }
 reqwest = { version = "0.12", features = ["json", "rustls-tls", "multipart", "stream"] }
 
 # Authentication
-oauth2 = "4"
+oauth2 = "5"
 totp-rs = { version = "5", features = ["otpauth"] }
 
 # Serialization
@@ -30,9 +30,9 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 
 # Configuration
-config = "0.14"
-directories = "5"
-toml_edit = "0.22"
+config = "0.15"
+directories = "6"
+toml_edit = "0.23"
 
 # Logging/Errors
 tracing = "0.1"
@@ -41,14 +41,14 @@ thiserror = "2"
 anyhow = "1"
 
 # Output formatting
-comfy-table = "7"
+comfy-table = "8"
 csv = "1"
 
 # PDF Generation
 genpdf = "0.2"
 
 # Templating (for reports)
-tera = "1"
+tera = "2"
 
 # Date/time
 chrono = { version = "0.4", features = ["serde"] }
@@ -67,7 +67,7 @@ url = "2"
 uuid = { version = "1", features = ["v4", "serde"] }
 
 # Base64 encoding
-base64 = "0.22"
+base64 = "0.23"
 
 # MIME type detection
 mime_guess = "2"
