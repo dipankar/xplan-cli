@@ -146,6 +146,12 @@ cargo test
 
 Detailed guides are in the [`documentation/`](documentation/docs/index.md) folder (an MkDocs site; run `mkdocs serve` inside `documentation/` to browse it locally).
 
+## Releasing
+
+Move the `[Unreleased]` entries in `CHANGELOG.md` under a new `## [X.Y.Z] - YYYY-MM-DD` heading, bump the version in `Cargo.toml`, and merge that to `main`.
+Then tag the merge commit and push the tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+The release workflow creates the GitHub Release with that `CHANGELOG.md` section as its notes, and fails if the section is missing.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
