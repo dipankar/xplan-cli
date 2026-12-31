@@ -134,7 +134,7 @@ pub trait TableDisplay {
     /// Convert to a single-row detail table
     fn to_table(&self) -> Table {
         let mut table = Table::new();
-        table.load_preset(UTF8_FULL);
+        table.load_style(UTF8_FULL);
         table.set_content_arrangement(ContentArrangement::Dynamic);
         table
     }
@@ -145,7 +145,7 @@ pub trait TableDisplay {
         Self: Sized,
     {
         let mut table = Table::new();
-        table.load_preset(UTF8_FULL);
+        table.load_style(UTF8_FULL);
         table.set_content_arrangement(ContentArrangement::Dynamic);
         table
     }
@@ -161,7 +161,7 @@ impl TableDisplay for ClientSummary {
 
     fn to_table(&self) -> Table {
         let mut table = Table::new();
-        table.load_preset(UTF8_FULL);
+        table.load_style(UTF8_FULL);
         table.add_row(vec!["ID", &self.id]);
         table.add_row(vec!["Name", &self.entity_name]);
         table.add_row(vec!["Status", &self.status.to_string()]);
@@ -176,7 +176,7 @@ impl TableDisplay for ClientSummary {
 
     fn to_table_list(items: &[Self]) -> Table {
         let mut table = Table::new();
-        table.load_preset(UTF8_FULL);
+        table.load_style(UTF8_FULL);
         table.set_header(vec!["ID", "Name", "Status", "Email", "Phone"]);
         for item in items {
             table.add_row(vec![
@@ -198,7 +198,7 @@ impl TableDisplay for Client {
 
     fn to_table(&self) -> Table {
         let mut table = Table::new();
-        table.load_preset(UTF8_FULL);
+        table.load_style(UTF8_FULL);
         table.add_row(vec!["ID", &self.id]);
         table.add_row(vec!["Name", &self.entity_name]);
         if let Some(ref first) = self.first_name {
@@ -231,7 +231,7 @@ impl TableDisplay for PortfolioSummary {
 
     fn to_table_list(items: &[Self]) -> Table {
         let mut table = Table::new();
-        table.load_preset(UTF8_FULL);
+        table.load_style(UTF8_FULL);
         table.set_header(vec!["ID", "Name", "Type", "Value", "1Y Return"]);
         for item in items {
             table.add_row(vec![
@@ -256,7 +256,7 @@ impl TableDisplay for Portfolio {
 
     fn to_table(&self) -> Table {
         let mut table = Table::new();
-        table.load_preset(UTF8_FULL);
+        table.load_style(UTF8_FULL);
         table.add_row(vec!["ID", &self.id]);
         table.add_row(vec!["Name", &self.name]);
         table.add_row(vec!["Type", &self.portfolio_type.to_string()]);
@@ -278,7 +278,7 @@ impl TableDisplay for Holding {
 
     fn to_table_list(items: &[Self]) -> Table {
         let mut table = Table::new();
-        table.load_preset(UTF8_FULL);
+        table.load_style(UTF8_FULL);
         table.set_header(vec!["Code", "Name", "Units", "Price", "Value", "Weight"]);
         for item in items {
             table.add_row(vec![
@@ -301,7 +301,7 @@ impl TableDisplay for InsurancePolicySummary {
 
     fn to_table_list(items: &[Self]) -> Table {
         let mut table = Table::new();
-        table.load_preset(UTF8_FULL);
+        table.load_style(UTF8_FULL);
         table.set_header(vec![
             "ID",
             "Type",
@@ -331,7 +331,7 @@ impl TableDisplay for SuperannuationSummary {
 
     fn to_table_list(items: &[Self]) -> Table {
         let mut table = Table::new();
-        table.load_preset(UTF8_FULL);
+        table.load_style(UTF8_FULL);
         table.set_header(vec!["ID", "Fund Name", "Type", "Balance", "Status"]);
         for item in items {
             table.add_row(vec![
@@ -353,7 +353,7 @@ impl TableDisplay for RiskProfile {
 
     fn to_table(&self) -> Table {
         let mut table = Table::new();
-        table.load_preset(UTF8_FULL);
+        table.load_style(UTF8_FULL);
         table.add_row(vec!["Client ID", &self.client_id]);
         table.add_row(vec!["Risk Profile", &self.profile.to_string()]);
         if let Some(ref prev) = self.previous_profile {
@@ -382,7 +382,7 @@ impl TableDisplay for DocumentSummary {
 
     fn to_table_list(items: &[Self]) -> Table {
         let mut table = Table::new();
-        table.load_preset(UTF8_FULL);
+        table.load_style(UTF8_FULL);
         table.set_header(vec!["ID", "Name", "Type", "File", "Size"]);
         for item in items {
             let size = item
