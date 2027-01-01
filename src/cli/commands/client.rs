@@ -252,8 +252,7 @@ pub async fn execute(args: ClientArgs, client: &XplanClient, format: OutputForma
             };
 
             let created = client.clients().create(request).await?;
-            out.success(&format!("Client created with ID: {}", created.id));
-            out.output(&created)?;
+            out.output_with_success(&created, &format!("Client created with ID: {}", created.id))?;
         }
 
         ClientCommand::Update {
@@ -276,8 +275,7 @@ pub async fn execute(args: ClientArgs, client: &XplanClient, format: OutputForma
             };
 
             let updated = client.clients().update(&id, request).await?;
-            out.success(&format!("Client {} updated", id));
-            out.output(&updated)?;
+            out.output_with_success(&updated, &format!("Client {} updated", id))?;
         }
     }
 

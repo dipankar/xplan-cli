@@ -2,6 +2,8 @@
 
 use comfy_table::{presets::UTF8_FULL, ContentArrangement, Table};
 use serde::Serialize;
+use serde_json::json;
+use std::io::{self, Write};
 
 /// Output format options
 #[derive(Debug, Clone, Copy, Default, clap::ValueEnum)]
@@ -31,25 +33,46 @@ impl Outputter {
 
     /// Output a single item
     pub fn output<T: Serialize + TableDisplay>(&self, item: &T) -> anyhow::Result<()> {
+        self.write_item(io::stdout().lock(), item, None)
+    }
+
+    /// Show the success notice alongside the item in non-JSON formats only.
+    pub fn output_with_success<T: Serialize + TableDisplay>(
+        &self,
+        item: &T,
+        message: &str,
+    ) -> anyhow::Result<()> {
+        self.write_item(io::stdout().lock(), item, Some(message))
+    }
+
+    fn write_item<T: Serialize + TableDisplay>(
+        &self,
+        mut writer: impl Write,
+        item: &T,
+        message: Option<&str>,
+    ) -> anyhow::Result<()> {
+        if let Some(message) = message.filter(|_| !self.format.is_json()) {
+            writeln!(writer, "{}", self.success_message(message))?;
+        }
         match self.format {
             OutputFormat::Table => {
                 let table = item.to_table();
-                println!("{table}");
+                writeln!(writer, "{table}")?;
             }
             OutputFormat::Json => {
-                println!("{}", serde_json::to_string_pretty(item)?);
+                writeln!(writer, "{}", serde_json::to_string_pretty(item)?)?;
             }
             OutputFormat::JsonCompact => {
-                println!("{}", serde_json::to_string(item)?);
+                writeln!(writer, "{}", serde_json::to_string(item)?)?;
             }
             OutputFormat::Csv => {
-                let mut wtr = csv::Writer::from_writer(std::io::stdout());
+                let mut wtr = csv::Writer::from_writer(writer);
                 wtr.serialize(item)?;
                 wtr.flush()?;
             }
             OutputFormat::Minimal => {
                 if let Some(id) = item.id() {
-                    println!("{}", id);
+                    writeln!(writer, "{id}")?;
                 }
             }
         }
@@ -101,25 +124,27 @@ impl Outputter {
 
     /// Output a success message
     pub fn success(&self, message: &str) {
-        match self.format {
-            OutputFormat::Json | OutputFormat::JsonCompact => {
-                println!(r#"{{"status":"success","message":"{}"}}"#, message);
-            }
-            _ => {
-                println!("Success: {}", message);
-            }
+        println!("{}", self.success_message(message));
+    }
+
+    fn success_message(&self, message: &str) -> String {
+        if self.format.is_json() {
+            json!({"status": "success", "message": message}).to_string()
+        } else {
+            format!("Success: {message}")
         }
     }
 
     /// Output an error message
     pub fn error(&self, message: &str) {
-        match self.format {
-            OutputFormat::Json | OutputFormat::JsonCompact => {
-                eprintln!(r#"{{"status":"error","message":"{}"}}"#, message);
-            }
-            _ => {
-                eprintln!("Error: {}", message);
-            }
+        eprintln!("{}", self.error_message(message));
+    }
+
+    fn error_message(&self, message: &str) -> String {
+        if self.format.is_json() {
+            json!({"status": "error", "message": message}).to_string()
+        } else {
+            format!("Error: {message}")
         }
     }
 }
@@ -414,5 +439,53 @@ fn format_bytes(bytes: u64) -> String {
         format!("{:.1} KB", bytes as f64 / KB as f64)
     } else {
         format!("{} B", bytes)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::mock::MockClient;
+    use serde_json::Value;
+
+    #[test]
+    fn mutation_outputs_only_the_returned_object_in_json() {
+        let item = MockClient::new().clients().get("C001").unwrap();
+        for format in [OutputFormat::Json, OutputFormat::JsonCompact] {
+            let mut bytes = Vec::new();
+            Outputter::new(format)
+                .write_item(&mut bytes, &item, Some("Client created"))
+                .unwrap();
+            let value: Value = serde_json::from_slice(&bytes).unwrap();
+            assert_eq!(value, serde_json::to_value(&item).unwrap());
+        }
+    }
+
+    #[test]
+    fn standalone_json_messages_round_trip_special_characters() {
+        let message = "Document \"draft\"\\file\nsecond line\t";
+        for format in [OutputFormat::Json, OutputFormat::JsonCompact] {
+            let out = Outputter::new(format);
+            for (status, line) in [
+                ("success", out.success_message(message)),
+                ("error", out.error_message(message)),
+            ] {
+                let value: Value = serde_json::from_str(&line).unwrap();
+                assert_eq!(value, json!({"status": status, "message": message}));
+            }
+        }
+    }
+
+    #[test]
+    fn table_keeps_the_success_line_before_the_item() {
+        let item = MockClient::new().clients().get("C001").unwrap();
+        let mut bytes = Vec::new();
+        Outputter::new(OutputFormat::Table)
+            .write_item(&mut bytes, &item, Some("Client updated"))
+            .unwrap();
+        assert_eq!(
+            String::from_utf8(bytes).unwrap(),
+            format!("Success: Client updated\n{}\n", item.to_table())
+        );
     }
 }
