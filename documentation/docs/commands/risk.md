@@ -32,6 +32,8 @@ xplan risk get CLI001
 
 Update a client's risk profile.
 
+With `--format json` or `--format json-compact`, a successful update writes a single risk profile object to stdout. Table output retains the success message.
+
 ```bash
 xplan risk update <CLIENT_ID> [OPTIONS]
 ```

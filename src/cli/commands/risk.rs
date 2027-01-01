@@ -76,8 +76,10 @@ pub async fn execute(args: RiskArgs, client: &XplanClient, format: OutputFormat)
             };
 
             let updated = client.risk_profiles().update(&client_id, request).await?;
-            out.success(&format!("Risk profile updated to: {}", updated.profile));
-            out.output(&updated)?;
+            out.output_with_success(
+                &updated,
+                &format!("Risk profile updated to: {}", updated.profile),
+            )?;
         }
 
         RiskCommand::Options => {

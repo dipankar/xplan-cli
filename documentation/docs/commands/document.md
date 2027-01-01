@@ -6,6 +6,8 @@ Manage documents in IRESS Xplan.
 
 The `document` command provides full document management capabilities including listing, uploading, downloading, and deleting documents.
 
+In `json` and `json-compact` formats, a successful upload or delete returns one object with `status` set to `"success"` and a `message` string.
+
 ## Subcommands
 
 ### list

@@ -6,6 +6,8 @@ Manage clients in IRESS Xplan.
 
 The `client` command provides full CRUD operations for Xplan clients, including search functionality and filtering options.
 
+With `--format json` or `--format json-compact`, a successful `client create` or `client update` writes just the returned client object to stdout. Table output includes the success message before the client details.
+
 ## Subcommands
 
 ### list
