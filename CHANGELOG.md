@@ -20,4 +20,8 @@ No version has been tagged yet. The current state of the project:
 - Retries with exponential backoff for idempotent requests on 429/502/503/504 and connection errors, honouring `Retry-After`.
 - Documented environment overrides, exit codes and the JSON error format.
 
+### Fixed
+
+- In JSON formats, `client create`, `client update` and `risk update` now print a single JSON object, and success and error messages are properly escaped (#9).
+
 [Unreleased]: https://github.com/dipankar/xplan-cli/commits/main
